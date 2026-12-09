@@ -1,0 +1,760 @@
+/* Farm Profit Calculator */
+#profit-calculator-section {
+    scroll-margin-top: 182px;
+    padding-bottom: 4rem;
+}
+
+#profit-calculator-section .page-header {
+    background:
+        linear-gradient(135deg, rgba(236, 253, 245, 0.97) 0%, rgba(255, 255, 255, 0.98) 100%),
+        url('/products/farming-tools-store.jpg') center/cover;
+    border-color: rgba(16, 185, 129, 0.22);
+}
+
+#profit-calculator-section .page-title {
+    color: #103a29;
+}
+
+.profit-tool {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    align-items: start;
+    gap: 1.4rem;
+    max-width: 1240px;
+    margin: 0 auto;
+}
+
+.profit-inputs-card {
+    padding: 1.5rem;
+    border: 1px solid rgba(206, 216, 201, 0.85);
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.97);
+    box-shadow: 0 16px 40px rgba(10, 41, 28, 0.10);
+}
+
+.profit-step-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+}
+
+.profit-step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: #eae1cb;
+    color: #103a29;
+    font-size: 0.82rem;
+    font-weight: 900;
+}
+
+.profit-step-header h2,
+.profit-results-head h2 {
+    margin: 0 0 0.2rem;
+    color: #102c20;
+    font-size: 1.18rem;
+    line-height: 1.25;
+}
+
+.profit-step-header p {
+    margin: 0;
+    color: #5d6b61;
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+.profit-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 1.15rem;
+}
+
+.profit-preset {
+    padding: 0.42rem 0.75rem;
+    border: 1px solid #d7e2dd;
+    border-radius: 999px;
+    background: #fbf8f0;
+    color: #435349;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.profit-preset:hover {
+    border-color: #d9b564;
+    color: #103a29;
+}
+
+.profit-preset.is-active {
+    border-color: #103a29;
+    background: #103a29;
+    color: #fff;
+}
+
+.profit-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+.profit-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.32rem;
+    min-width: 0;
+}
+
+.profit-field > span {
+    color: #2a3a31;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.profit-field input {
+    width: 100%;
+    min-height: 43px;
+    padding: 0.55rem 0.65rem;
+    border: 1px solid #ced8c9;
+    border-radius: 9px;
+    background: #fff;
+    color: #102c20;
+    font: inherit;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.profit-field input:focus {
+    border-color: #2b7a52;
+    box-shadow: 0 0 0 3px rgba(201, 151, 61, 0.16);
+}
+
+.profit-field input[aria-invalid='true'] {
+    border-color: #dc2626;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+.profit-input-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    margin: 0.85rem 0 0;
+    color: #5d6b61;
+    font-size: 0.73rem;
+    line-height: 1.5;
+}
+
+.profit-input-note i {
+    margin-top: 0.15rem;
+    color: #2b7a52;
+}
+
+.profit-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 1rem;
+}
+
+.profit-calc-btn,
+.profit-reset-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0.6rem 0.9rem;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.profit-calc-btn {
+    flex: 1;
+    border: 1px solid #143d2e;
+    background: #143d2e;
+    color: #fff;
+}
+
+.profit-calc-btn:hover {
+    background: #103a29;
+    transform: translateY(-1px);
+}
+
+.profit-reset-btn {
+    border: 1px solid #d7e2dd;
+    background: #fbf8f0;
+    color: #2a3a31;
+}
+
+.profit-reset-btn:hover {
+    background: #f4f0e5;
+}
+
+.profit-error {
+    margin: 0.65rem 0 0;
+    padding: 0.55rem 0.65rem;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.profit-results-card {
+    position: relative;
+    overflow: hidden;
+    padding: 1.5rem;
+    border-radius: 18px;
+    background: linear-gradient(160deg, #0b3b32 0%, #064e3b 55%, #022c22 100%);
+    color: #f6f2e6;
+    box-shadow: 0 20px 45px rgba(6, 78, 59, 0.28);
+}
+
+.profit-results-card::before {
+    content: '';
+    position: absolute;
+    top: -80px;
+    right: -70px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.22), transparent 70%);
+    pointer-events: none;
+}
+
+.profit-results-head {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.7rem;
+    margin-bottom: 1.1rem;
+}
+
+.profit-results-head > div {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.profit-results-head h2 {
+    margin: 0;
+    color: #f8f4e9;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.profit-results-head h2 span {
+    display: inline-block;
+    margin-left: 0.22rem;
+    padding: 0.1rem 0.36rem;
+    border-radius: 5px;
+    background: rgba(167, 243, 208, 0.12);
+    color: #ddcfac;
+    font-size: 0.7rem;
+    font-weight: 800;
+}
+
+.profit-results-card .profit-step {
+    background: rgba(221, 207, 172, 0.16);
+    color: #ddcfac;
+}
+
+.profit-status-pill {
+    flex-shrink: 0;
+    padding: 0.28rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+}
+
+.profit-status-pill.is-profit {
+    background: #ddcfac;
+    color: #064e3b;
+}
+
+.profit-status-pill.is-loss {
+    background: #fecaca;
+    color: #7f1d1d;
+}
+
+.profit-status-pill.is-even {
+    background: #fde68a;
+    color: #713f12;
+}
+
+.profit-hero-label {
+    position: relative;
+    margin: 0 0 0.15rem;
+    color: #ddcfac;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.profit-hero-value {
+    position: relative;
+    margin: 0;
+    color: #fff;
+    font-size: 2.6rem;
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+}
+
+.profit-hero-caption {
+    position: relative;
+    margin: 0.22rem 0 1.15rem;
+    color: #ced8c9;
+    font-size: 0.75rem;
+    line-height: 1.45;
+}
+
+.profit-summary-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+}
+
+.profit-summary-item {
+    padding: 0.62rem 0.7rem;
+    border: 1px solid rgba(167, 243, 208, 0.17);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.055);
+}
+
+.profit-summary-item span {
+    display: block;
+    margin-bottom: 0.12rem;
+    color: #ddcfac;
+    font-size: 0.66rem;
+    font-weight: 600;
+}
+
+.profit-summary-item strong {
+    color: #fff;
+    font-size: 0.98rem;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.profit-cost-block {
+    position: relative;
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid rgba(221, 207, 172, 0.16);
+}
+
+.profit-cost-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+}
+
+.profit-cost-head h3 {
+    margin: 0;
+    color: #f8f4e9;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.profit-cost-head span {
+    color: #ddcfac;
+    font-size: 0.68rem;
+    font-weight: 700;
+}
+
+.profit-cost-bar {
+    display: flex;
+    overflow: hidden;
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.11);
+}
+
+.profit-cost-segment {
+    height: 100%;
+    transition: width 0.3s ease;
+}
+
+.profit-cost-segment.seed {
+    background: #d9b564;
+}
+
+.profit-cost-segment.fertiliser {
+    background: #c9973d;
+}
+
+.profit-cost-segment.labour {
+    background: #d9b564;
+}
+
+.profit-cost-segment.other {
+    background: #cfc3a6;
+}
+
+.profit-cost-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem 0.7rem;
+    margin: 0.55rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.profit-cost-legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: #eae1cb;
+    font-size: 0.7rem;
+    line-height: 1.4;
+}
+
+.profit-cost-legend li strong {
+    margin-left: auto;
+    color: #fff;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.profit-dot {
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.profit-dot.seed { background: #d9b564; }
+.profit-dot.fertiliser { background: #c9973d; }
+.profit-dot.labour { background: #d9b564; }
+.profit-dot.other { background: #cfc3a6; }
+
+.profit-details {
+    position: relative;
+    margin-top: 0.9rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid rgba(221, 207, 172, 0.16);
+}
+
+.profit-details > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.2rem 0;
+    color: #ddcfac;
+    font-size: 0.73rem;
+}
+
+.profit-details strong {
+    color: #fff;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.profit-advice {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    margin-top: 0.9rem;
+    padding: 0.6rem 0.65rem;
+    border-radius: 9px;
+    font-size: 0.71rem;
+    line-height: 1.5;
+}
+
+.profit-advice i {
+    margin-top: 0.12rem;
+    flex-shrink: 0;
+}
+
+.profit-advice p {
+    margin: 0;
+}
+
+.profit-advice.is-positive {
+    background: rgba(167, 243, 208, 0.13);
+    color: #eae1cb;
+}
+
+.profit-advice.is-warning {
+    background: rgba(254, 202, 202, 0.13);
+    color: #fecaca;
+}
+
+.profit-advice.is-neutral {
+    background: rgba(253, 230, 138, 0.13);
+    color: #fef3c7;
+}
+
+.profit-advice.is-positive i { color: #86efac; }
+.profit-advice.is-warning i { color: #fca5a5; }
+.profit-advice.is-neutral i { color: #fcd34d; }
+
+.profit-disclaimer {
+    position: relative;
+    margin: 0.7rem 0 0;
+    color: #849487;
+    font-size: 0.68rem;
+    line-height: 1.5;
+}
+
+.profit-disclaimer i {
+    margin-right: 0.2rem;
+}
+
+.profit-next {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-top: 1rem;
+}
+
+.profit-next-link,
+.profit-print-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 38px;
+    padding: 0.45rem 0.6rem;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.7rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.profit-next-link {
+    border: 1px solid #c9973d;
+    background: #c9973d;
+    color: #09291c;
+}
+
+.profit-next-link:hover {
+    background: #d9b564;
+}
+
+.profit-print-btn {
+    border: 1px solid rgba(167, 243, 208, 0.3);
+    background: transparent;
+    color: #eae1cb;
+}
+
+.profit-print-btn:hover {
+    background: rgba(221, 207, 172, 0.10);
+}
+
+@media (max-width: 1100px) {
+    .profit-tool {
+        grid-template-columns: 1fr;
+    }
+
+    .profit-results-card {
+        scroll-margin-top: 190px;
+    }
+}
+
+@media (max-width: 768px) {
+    #profit-calculator-section {
+        scroll-margin-top: 160px;
+    }
+
+    .profit-results-card {
+        scroll-margin-top: 170px;
+    }
+}
+
+@media (max-width: 640px) {
+    .profit-inputs-card,
+    .profit-results-card {
+        padding: 1rem;
+        border-radius: 14px;
+    }
+
+    .profit-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .profit-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .profit-calc-btn,
+    .profit-reset-btn {
+        width: 100%;
+    }
+
+    .profit-hero-value {
+        font-size: 2.15rem;
+    }
+
+    .profit-results-head {
+        flex-direction: column;
+        gap: 0.45rem;
+    }
+
+    .profit-next {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 420px) {
+    .profit-cost-legend {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 360px) {
+    .profit-summary-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media print {
+    @page {
+        margin: 14mm;
+    }
+
+    body {
+        background: #fff !important;
+    }
+
+    header,
+    .weather-info,
+    footer,
+    .back-btn,
+    .profit-inputs-card,
+    .profit-next,
+    .profit-actions,
+    .profit-presets {
+        display: none !important;
+    }
+
+    .page-section {
+        display: none !important;
+    }
+
+    #profit-calculator-section {
+        display: block !important;
+        padding: 0 !important;
+    }
+
+    #profit-calculator-section .page-header {
+        margin: 0 0 1rem;
+        padding: 0 0 0.8rem;
+        border: 0;
+        border-bottom: 1px solid #ced8c9;
+        background: #fff !important;
+        box-shadow: none;
+    }
+
+    #profit-calculator-section .page-title {
+        justify-content: flex-start;
+        color: #064e3b;
+        font-size: 1.7rem;
+        text-shadow: none;
+    }
+
+    #profit-calculator-section .page-description {
+        max-width: none;
+        color: #2a3a31;
+        font-size: 0.9rem;
+    }
+
+    .profit-tool {
+        display: block;
+        max-width: none;
+    }
+
+    .profit-results-card {
+        padding: 0;
+        border-radius: 0;
+        background: #fff !important;
+        color: #102c20;
+        box-shadow: none;
+    }
+
+    .profit-results-head h2,
+    .profit-cost-head h3,
+    .profit-summary-item strong,
+    .profit-details strong {
+        color: #102c20;
+    }
+
+    .profit-results-head h2 span,
+    .profit-hero-label,
+    .profit-summary-item span,
+    .profit-cost-head span,
+    .profit-cost-legend li,
+    .profit-details > div {
+        color: #435349;
+    }
+
+    .profit-hero-value {
+        color: #143d2e;
+    }
+
+    .profit-hero-caption,
+    .profit-disclaimer {
+        color: #5d6b61;
+    }
+
+    .profit-summary-item {
+        border-color: #e2e7d9;
+        background: #fbf8f0;
+    }
+
+    .profit-cost-legend li strong {
+        color: #102c20;
+    }
+
+    .profit-advice,
+    .profit-advice.is-positive,
+    .profit-advice.is-warning,
+    .profit-advice.is-neutral {
+        border: 1px solid #eae1cb;
+        background: #f8f4e9;
+        color: #1e5e41;
+    }
+
+    .profit-advice i {
+        color: #143d2e !important;
+    }
+
+    .profit-status-pill {
+        border: 1px solid #ced8c9;
+    }
+
+    .profit-results-card .profit-step {
+        background: #eae1cb;
+        color: #103a29;
+    }
+
+    .profit-cost-bar {
+        border: 1px solid #e2e7d9;
+    }
+}

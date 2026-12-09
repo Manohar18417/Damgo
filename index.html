@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DAMGO - Advanced Agricultural Technology Platform</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta name="description" content="DAMGO brings farmers live weather, AI crop guidance, supplier connections, and agricultural market insights in one platform.">
+    <link rel="canonical" href="https://damgo.beacon.host/">
+    <meta name="theme-color" content="#0f3526">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="DAMGO">
+    <meta property="og:url" content="https://damgo.beacon.host/">
+    <meta property="og:title" content="DAMGO - Advanced Agricultural Technology Platform">
+    <meta property="og:description" content="DAMGO brings farmers live weather, AI crop guidance, supplier connections, and agricultural market insights in one platform.">
+    <meta property="og:image" content="https://damgo.beacon.host/og-image.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="DAMGO - Advanced Agricultural Technology Platform">
+    <meta name="twitter:description" content="DAMGO brings farmers live weather, AI crop guidance, supplier connections, and agricultural market insights in one platform.">
+    <meta name="twitter:image" content="https://damgo.beacon.host/og-image.png">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <nav class="nav">
+                <a href="index.html" class="nav-brand" onclick="showSection('home'); return false;" aria-label="DAMGO home">
+                    <div class="logo-circle">
+                        <img src="/damgo-logo.svg" alt="DAMGO Logo" class="logo-image" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                        <span style="display: none;">D</span>
+                    </div>
+                    <span class="brand-name">DAMGO</span>
+                </a>
+                
+                <div class="nav-menu" id="navMenu">
+                    <a href="#home" class="nav-link active" onclick="showSection('home'); return false;">Home</a>
+                    <a href="#about" class="nav-link" onclick="showSection('about'); return false;">About</a>
+                    <a href="#contact" class="nav-link" onclick="showSection('contact'); return false;">Contact</a>
+                    <a href="market-value.html" class="nav-link">Market Insights</a>
+                    <a href="#supplier-request" class="nav-link" onclick="showSection('supplier-request'); return false;">Sourcing Desk</a>
+                    <button class="login-btn" id="loginBtn">
+                        <i class="fas fa-user"></i>
+                        <span>LOGIN</span>
+                    </button>
+                </div>
+                
+                <div class="mobile-menu-btn" id="mobileMenuBtn">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </nav>
+            
+            <!-- Weather Info -->
+            <div class="weather-info">
+                <div class="weather-item">
+                    <i class="fas fa-wind"></i>
+                    <span id="windSpeed">Wind: —</span>
+                </div>
+                <div class="weather-item">
+                    <i class="fas fa-tint"></i>
+                    <span id="humidity">Humidity: —</span>
+                </div>
+                <div class="weather-item">
+                    <i class="fas fa-cloud-rain"></i>
+                    <span id="rainChance">Rain: —</span>
+                </div>
+                                <div class="weather-live">
+                    <span class="weather-status" id="weatherStatus" data-state="loading" aria-live="polite">
+                        <span class="live-dot" aria-hidden="true"></span>
+                        <span id="weatherStatusText">Finding local weather...</span>
+                    </span>
+                    <button class="weather-refresh" id="weatherRefresh" type="button" aria-label="Refresh local weather" title="Refresh local weather">
+                        <i class="fas fa-rotate" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- User Welcome Section -->
+            <div class="user-welcome" id="userWelcome" style="display: none;">
+                <h2 class="welcome-title">Welcome back, <span id="userName">Farmer</span>!</h2>
+                <p class="welcome-text">
+                    Managing <strong id="userAcres">0</strong> acres in <strong id="userLocation">Your Location</strong>
+                </p>
+            </div>
+
+            <!-- Home Section -->
+            <div id="home-section" class="page-section active">
+                <!-- Hero Section -->
+                <div class="hero">
+                    <h1 class="hero-title">Advanced Agricultural Technology Platform</h1>
+                    <p class="hero-description">
+                        Empowering farmers with cutting-edge AI technology for crop disease detection, 
+                        smart advisory services, and modern agricultural solutions.
+                    </p>
+                </div>
+
+                <!-- Services Grid -->
+                <div class="services-grid">
+                    <div class="service-card">
+                        <div class="service-icon">
+                            <i class="fas fa-microscope"></i>
+                        </div>
+                        <h3 class="service-title">CropScan AI</h3>
+                        <p class="service-description">
+                            Upload crop images for instant AI-powered disease detection and treatment recommendations.
+                        </p>
+                        <button class="service-btn" onclick="showSection('crop-doctor')">Diagnose Crops</button>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-icon">
+                            <i class="fas fa-seedling"></i>
+                        </div>
+                        <h3 class="service-title">CropWise</h3>
+                        <p class="service-description">
+                            Get personalized crop recommendations based on soil conditions and climate data.
+                        </p>
+                        <button class="service-btn" onclick="showSection('crop-advisory')">Get Advisory</button>
+                    </div>
+
+                    <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <h3 class="service-title">Profit Planner</h3>
+                <p class="service-description">
+                    Estimate your crop revenue, costs and profit before you sow or sell.
+                </p>
+                <button class="service-btn" onclick="showSection('profit-calculator')">Calculate Profit</button>
+            </div>
+            <div class="service-card">
+                        <div class="service-icon">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <h3 class="service-title">DAMGO Academy</h3>
+                        <p class="service-description">
+                            Learn modern farming techniques through our comprehensive video library.
+                        </p>
+                        <button class="service-btn" onclick="showSection('videos')">Watch Videos</button>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <h3 class="service-title">Agri Store</h3>
+                        <p class="service-description">
+                            Purchase premium agricultural products, seeds, and farming equipment.
+                        </p>
+                        <button class="service-btn" onclick="showSection('buy-products')">Shop Now</button>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-icon">
+                            <i class="fas fa-tractor"></i>
+                        </div>
+                        <h3 class="service-title">Machinery Rental</h3>
+                        <p class="service-description">
+                            Rent modern farming equipment and machinery for efficient crop management.
+                        </p>
+                        <button class="service-btn" onclick="showSection('harvesting')">Rent Equipment</button>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- CropScan AI Section -->
+            <div id="crop-doctor-section" class="page-section">
+                <div class="page-header">
+                    <button class="back-btn" onclick="showSection('home')">
+                        <i class="fas fa-arrow-left"></i> Back to Home
+                    </button>
+                    <h1 class="page-title">
+                        <i class="fas fa-microscope"></i>
+                        CropScan AI
+                    </h1>
+                    <p class="page-description">
+                        Upload a clear photo of a crop or leaf to screen for common diseases. Images without a crop or plant are not analyzed.
+                    </p>
+                </div>
+
+                <div class="crop-doctor-container">
+                    <div class="upload-card">
+                        <h3>Upload Crop Image</h3>
+                        <p>Take a clear photo of the affected plant or leaf for accurate disease detection</p>
+                        
+                        <div class="upload-area" id="uploadArea" role="button" tabindex="0" aria-label="Upload a crop photo">
+                            <input type="file" id="cropImage" accept="image/*" style="display: none;">
+                            <div class="upload-placeholder" id="uploadPlaceholder">
+                                <i class="fas fa-camera"></i>
+                                <span>Click to upload or drag image here</span>
+                                <small>Supported formats: JPG, PNG, JPEG (Max 5MB)</small>
+                            </div>
+                            <div class="image-preview" id="imagePreview" style="display: none;">
+                                <img id="previewImg" src="" alt="Crop preview">
+                                <button class="remove-image" id="removeImage">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <p class="upload-status" id="uploadStatus" role="status" aria-live="polite"></p>
+
+                        <button class="analyze-btn" id="analyzeBtn" disabled>
+                            <i class="fas fa-search"></i>
+                            Analyze Image
+                        </button>
+                    </div>
+
+                    <div class="results-card" id="resultsSection" style="display: none;">
+                        <h3>
+                            <i class="fas fa-clipboard-list"></i>
+                            Analysis Results
+                        </h3>
+                        
+                        <p class="analysis-note"><i class="fas fa-info-circle"></i> Automated visual screening for early guidance only. Confirm with a local agronomist before applying treatments.</p>
+
+                        <div class="disease-info">
+                            <div class="disease-header">
+                                <div class="disease-icon">
+                                    <i class="fas fa-bug"></i>
+                                </div>
+                                <div class="disease-details">
+                                    <h4 id="diseaseName">Disease Detected</h4>
+                                    <span class="confidence" id="confidence">Confidence: 95%</span>
+                                </div>
+                            </div>
+                            
+                            <div class="disease-description" id="diseaseDescription">
+                                <p>Detailed description of the detected disease will appear here.</p>
+                            </div>
+                        </div>
+
+                        <p class="screening-signals" id="screeningSignals"></p>
+
+                        <div class="treatment-recommendations">
+                            <h4>
+                                <i class="fas fa-prescription-bottle-alt"></i>
+                                Treatment Recommendations
+                            </h4>
+                            <ul id="treatmentList">
+                                <li>Treatment recommendations will appear here</li>
+                            </ul>
+                        </div>
+
+                        <div class="prevention-tips">
+                            <h4>
+                                <i class="fas fa-shield-alt"></i>
+                                Prevention Tips
+                            </h4>
+                            <ul id="preventionList">
+                                <li>Prevention tips will appear here</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CropWise Section -->
+            <div id="crop-advisory-section" class="page-section">
+                <div class="page-header">
+                    <button class="back-btn" onclick="showSection('home')">
+                        <i class="fas fa-arrow-left"></i> Back to Home
+                    </button>
+                    <h1 class="page-title">
+                        <i class="fas fa-seedling"></i>
+                        CropWise
+                    </h1>
+                    <p class="page-description">
+                        Get personalized crop recommendations based on your soil conditions, climate data, and farming preferences
+                    </p>
+                </div>
+
+                <div class="advisory-container">
+                    <div class="advisory-form-card">
+                        <h3>Farm Information</h3>
+                        <p>Provide your farm details to get the best crop recommendations</p>
+                        
+                        <form id="advisoryForm">
+                            <div class="form-group">
+                                <label for="farmLocation">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    Farm Location
+                                </label>
+                                <input type="text" id="farmLocation" name="location" placeholder="Enter your farm location" required>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="soilType">
+                                        <i class="fas fa-mountain"></i>
+                                        Soil Type
+                                    </label>
+                                    <select id="soilType" name="soilType" required>
+                                        <option value="">Select Soil Type</option>
+                                        <option value="clay">Clay Soil</option>
+                                        <option value="sandy">Sandy Soil</option>
+                                        <option value="loamy">Loamy Soil</option>
+                                        <option value="silt">Silt Soil</option>
+                                        <option value="peaty">Peaty Soil</option>
+                                        <option value="chalky">Chalky Soil</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="farmSize">
+                                        <i class="fas fa-expand-arrows-alt"></i>
+                                        Farm Size (acres)
+                                    </label>
+                                    <input type="number" id="farmSize" name="farmSize" placeholder="Enter farm size" min="0.1" step="0.1" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="season">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        Season
+                                    </label>
+                                    <select id="season" name="season" required>
+                                        <option value="">Select Season</option>
+                                        <option value="kharif">Kharif (Monsoon)</option>
+                                        <option value="rabi">Rabi (Winter)</option>
+                                        <option value="zaid">Zaid (Summer)</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="waterSource">
+                                        <i class="fas fa-tint"></i>
+                                        Water Source
+                                    </label>
+                                    <select id="waterSource" name="waterSource" required>
+                                        <option value="">Select Water Source</option>
+                                        <option value="rainfall">Rainfall</option>
+                                        <option value="irrigation">Irrigation</option>
+                                        <option value="both">Both</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                    <label for="budget">
+                                            <i class="fas fa-rupee-sign"></i>
+            Budget Range (₹) – total for your farm
+        </label>
+                                <select id="budget" name="budget" required>
+                                    <option value="">Select Budget Range</option>
+                                    <option value="low">₹10,000 - ₹50,000</option>
+                                    <option value="medium">₹50,000 - ₹1,00,000</option>
+                                    <option value="high">₹1,00,000 - ₹2,00,000</option>
+                                    <option value="premium">Above ₹2,00,000</option>
+                                </select>
+                                <p class="budget-hint" id="budgetHint" aria-live="polite"></p>
+                            </div>
+                            
+                            <button type="submit" class="predict-btn">
+                                <i class="fas fa-chart-line"></i>
+                                Get Crop Recommendations
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="result-card" id="advisoryResults" style="display: none;">
+                         <h3>
+ <i class="fas fa-leaf"></i>
+ <span id="resultHeading">Recommended Crop</span>
+ </h3>
+
+ <div class="budget-shortfall" id="budgetShortfall" style="display: none;">
+ <h4>
+ <i class="fas fa-triangle-exclamation"></i>
+ <span id="shortfallTitle">Budget too low for this farm size</span>
+ </h4>
+ <p class="shortfall-summary" id="shortfallSummary"></p>
+ <div class="shortfall-stats">
+ <div class="shortfall-stat">
+ <span>Farm size</span>
+ <strong id="shortfallSize">—</strong>
+ </div>
+ <div class="shortfall-stat">
+ <span>Your budget</span>
+ <strong id="shortfallBudget">—</strong>
+ </div>
+ <div class="shortfall-stat">
+ <span>Minimum needed</span>
+ <strong id="shortfallNeeded">—</strong>
+ </div>
+ <div class="shortfall-stat">
+ <span>Budget covers</span>
+ <strong id="shortfallAcres">—</strong>
+ </div>
+ </div>
+ <p class="shortfall-tip" id="shortfallTip"></p>
+ <button type="button" class="shortfall-btn" id="shortfallUseSize">
+ <i class="fas fa-seedling"></i>
+ Try <span id="shortfallBtnAcres">5</span> acres instead
+ </button>
+ </div>
+
+ <div class="crop-result" id="cropResult">
+                            <div class="crop-image">
+                                <img id="cropImg" src="/crops/rice.jpg" alt="Recommended crop">
+                            </div>
+                            <div class="crop-details">
+                                <h4 id="cropName">Rice</h4>
+                                <p id="cropDescription">
+                                    Rice is an excellent choice for your farm conditions. It grows well in clay soil with good water availability.
+                                </p>
+                                <p class="crop-reason" id="cropReason"></p>
+                            </div>
+                        </div>
+                        
+                        <p class="crop-alternatives" id="cropAlternatives"></p>
+
+ <p class="crop-cost" id="cropCost"></p>
+
+                        <div class="additional-info">
+                            <div class="info-section">
+                                <h4>
+                                    <i class="fas fa-calendar"></i>
+                                    Growing Season
+                                </h4>
+                                <p id="growingSeason">Best planted during Kharif season (June-July)</p>
+                            </div>
+                            
+                            <div class="info-section">
+                                <h4>
+                                    <i class="fas fa-clock"></i>
+                                    Harvest Time
+                                </h4>
+                                <p id="harvestTime">Ready for harvest in 120-150 days</p>
+                            </div>
+                            
+                            <div class="info-section">
+                                <h4>
+                                    <i class="fas fa-chart-bar"></i>
+                                    Expected Yield
+                                </h4>
+                                <p id="expectedYield">25-30 quintals per acre</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profit Planner Section -->
+<div id="profit-calculator-section" class="page-section">
+    <div class="page-header">
+        <button class="back-btn" onclick="showSection('home')">
+            <i class="fas fa-arrow-left"></i> Back to Home
+        </button>
+        <h1 class="page-title">
+            <i class="fas fa-calculator"></i>
+            Profit Planner
+        </h1>
+        <p class="page-description">
+            Plan before you sow or sell. Enter your area, expected yield, local price and costs to see your estimated profit.
+        </p>
+    </div>
+
+    <div class="profit-tool">
+        <div class="profit-inputs-card">
+            <div class="profit-step-header">
+                <span class="profit-step">1</span>
+                <div>
+                    <h2>Your crop plan</h2>
+                    <p>Choose a crop to load example values, then change every field to match your farm.</p>
+                </div>
+            </div>
+
+            <div class="profit-presets" role="group" aria-label="Example crops">
+                <button type="button" class="profit-preset is-active" data-crop="paddy" aria-pressed="true">Paddy</button>
+                <button type="button" class="profit-preset" data-crop="wheat" aria-pressed="false">Wheat</button>
+                <button type="button" class="profit-preset" data-crop="cotton" aria-pressed="false">Cotton</button>
+                <button type="button" class="profit-preset" data-crop="maize" aria-pressed="false">Maize</button>
+            </div>
+
+            <form id="profitCalculatorForm" novalidate>
+                <div class="profit-fields">
+                    <label class="profit-field">
+                        <span>Area (acres)</span>
+                        <input id="profitArea" type="number" min="0.1" max="10000" step="0.1" value="1" inputmode="decimal">
+                    </label>
+                    <label class="profit-field">
+                        <span>Expected yield (quintals/acre)</span>
+                        <input id="profitYield" type="number" min="0.1" max="1000" step="0.1" value="22" inputmode="decimal">
+                    </label>
+                    <label class="profit-field">
+                        <span>Selling price (₹/quintal)</span>
+                        <input id="profitPrice" type="number" min="1" max="1000000" step="1" value="2300" inputmode="decimal">
+                    </label>
+                    <label class="profit-field">
+                        <span>Seed cost (₹/acre)</span>
+                        <input id="profitSeedCost" type="number" min="0" max="1000000" step="1" value="1200" inputmode="decimal">
+                    </label>
+                    <label class="profit-field">
+                        <span>Fertiliser &amp; crop care (₹/acre)</span>
+                        <input id="profitFertiliserCost" type="number" min="0" max="1000000" step="1" value="3500" inputmode="decimal">
+                    </label>
+                    <label class="profit-field">
+                        <span>Labour (₹/acre)</span>
+                        <input id="profitLabourCost" type="number" min="0" max="1000000" step="1" value="5000" inputmode="decimal">
+                    </label>
+                    <label class="profit-field">
+                        <span>Irrigation &amp; other (₹/acre)</span>
+                        <input id="profitOtherCost" type="number" min="0" max="1000000" step="1" value="3000" inputmode="decimal">
+                    </label>
+                </div>
+
+                <p class="profit-input-note"><i class="fas fa-pen" aria-hidden="true"></i> All costs are per acre. 1 quintal = 100 kg. Example values are only a starting point — use your own bills and local mandi price.</p>
+
+                <div class="profit-actions">
+                    <button type="submit" class="profit-calc-btn"><i class="fas fa-calculator" aria-hidden="true"></i> Calculate my profit</button>
+                    <button type="button" class="profit-reset-btn" data-profit-reset>Reset example</button>
+                </div>
+                <p class="profit-error" id="profitError" role="alert" hidden></p>
+            </form>
+        </div>
+
+        <div class="profit-results-card" id="profitResults" aria-live="polite">
+            <div class="profit-results-head">
+                <div>
+                    <span class="profit-step">2</span>
+                    <h2>Your estimate <span id="profitCropLabel">Paddy</span></h2>
+                </div>
+                <span class="profit-status-pill is-profit" id="profitStatus">Estimated profit</span>
+            </div>
+
+            <p class="profit-hero-label" id="profitHeroLabel">Estimated net profit</p>
+            <p class="profit-hero-value" id="profitAmount">₹37,900</p>
+            <p class="profit-hero-caption" id="profitCaption">Paddy · 1 acre · 22 q expected yield</p>
+
+            <div class="profit-summary-grid">
+                <div class="profit-summary-item">
+                    <span>Expected revenue</span>
+                    <strong id="profitRevenue">₹50,600</strong>
+                </div>
+                <div class="profit-summary-item">
+                    <span>Total cost</span>
+                    <strong id="profitCost">₹12,700</strong>
+                </div>
+                <div class="profit-summary-item">
+                    <span>Profit per acre</span>
+                    <strong id="profitPerAcre">₹37,900</strong>
+                </div>
+                <div class="profit-summary-item">
+                    <span>Break-even price</span>
+                    <strong id="profitBreakEven">₹577/q</strong>
+                </div>
+            </div>
+
+            <div class="profit-cost-block">
+                <div class="profit-cost-head">
+                    <h3>Where the money goes</h3>
+                    <span id="profitCostPerAcre">₹12,700/acre</span>
+                </div>
+                <div class="profit-cost-bar" id="profitCostBar" role="img" aria-label="Cost split: seeds, fertiliser, labour and other costs">
+                    <span class="profit-cost-segment seed" id="profitSeedShare" style="width:9.45%"></span>
+                    <span class="profit-cost-segment fertiliser" id="profitFertiliserShare" style="width:27.56%"></span>
+                    <span class="profit-cost-segment labour" id="profitLabourShare" style="width:39.37%"></span>
+                    <span class="profit-cost-segment other" id="profitOtherShare" style="width:23.62%"></span>
+                </div>
+                <ul class="profit-cost-legend">
+                    <li><span class="profit-dot seed"></span> Seeds <strong id="profitSeedValue">₹1,200/acre</strong></li>
+                    <li><span class="profit-dot fertiliser"></span> Fertiliser &amp; care <strong id="profitFertiliserValue">₹3,500/acre</strong></li>
+                    <li><span class="profit-dot labour"></span> Labour <strong id="profitLabourValue">₹5,000/acre</strong></li>
+                    <li><span class="profit-dot other"></span> Irrigation &amp; other <strong id="profitOtherValue">₹3,000/acre</strong></li>
+                </ul>
+            </div>
+
+            <div class="profit-details">
+                <div><span>Total expected yield</span><strong id="profitTotalYield">22 q</strong></div>
+                <div><span>Break-even yield</span><strong id="profitBreakEvenYield">5.5 q</strong></div>
+                <div><span>Cost per acre</span><strong id="profitCostAcre">₹12,700</strong></div>
+            </div>
+
+            <div class="profit-advice is-positive" id="profitAdvice">
+                <i class="fas fa-lightbulb" aria-hidden="true"></i>
+                <p id="profitAdviceText">At these figures, the plan leaves about ₹37,900 per acre after the costs entered.</p>
+            </div>
+
+            <p class="profit-disclaimer"><i class="fas fa-info-circle" aria-hidden="true"></i> Planning estimate only. Yields, prices and costs change with season and district. Confirm with your local agriculture officer or mandi before making a commitment.</p>
+
+            <div class="profit-next">
+                <button type="button" class="profit-next-link" onclick="showSection('crop-advisory')">Get crop advisory <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                <button type="button" class="profit-print-btn" id="profitPrintBtn"><i class="fas fa-print" aria-hidden="true"></i> Print estimate</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sourcing Desk Section -->
+            <div id="supplier-request-section" class="page-section">
+                <div class="page-header">
+                    <button class="back-btn" onclick="showSection('home')">
+                        <i class="fas fa-arrow-left"></i> Back to Home
+                    </button>
+                    <h1 class="page-title">
+                        <i class="fas fa-handshake"></i>
+                        Sourcing Desk
+                    </h1>
+                    <p class="page-description">
+                        Tell us what you need. We'll match you with the best options based on crop type, volume, and preferences.
+                    </p>
+                </div>
+
+                <div class="supplier-request-container">
+                    <form id="inquiryForm" class="supplier-form-card">
+                        <!-- Contact Details -->
+                        <div class="supplier-section">
+                            <h3><i class="fas fa-user"></i> Your Details</h3>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="inqName"><i class="fas fa-user"></i> Full Name</label>
+                                    <input type="text" id="inqName" name="name" placeholder="Enter your full name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="inqCompany"><i class="fas fa-building"></i> Company Name</label>
+                                    <input type="text" id="inqCompany" name="company" placeholder="Enter your company name" required>
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="inqEmail"><i class="fas fa-envelope"></i> Email</label>
+                                    <input type="email" id="inqEmail" name="email" placeholder="name@company.com" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="inqPhone"><i class="fas fa-phone"></i> Phone Number</label>
+                                    <input type="tel" id="inqPhone" name="phone" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="inqLocation"><i class="fas fa-map-marker-alt"></i> Company Location</label>
+                                <input type="text" id="inqLocation" name="location" placeholder="Village/City, District, State" required>
+                            </div>
+                        </div>
+
+                        <!-- Business Profile -->
+                        <div class="supplier-section">
+                            <h3><i class="fas fa-briefcase"></i> Business Profile</h3>
+                            <div class="supplier-grid-3">
+                                <div class="form-group">
+                                    <label for="inqBusinessType"><i class="fas fa-tag"></i> Business Type</label>
+                                    <select id="inqBusinessType" name="businessType" required>
+                                        <option value="" disabled selected>Select type</option>
+                                        <option>Wholesaler</option>
+                                        <option>Retailer</option>
+                                        <option>Processor</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="inqQuantity"><i class="fas fa-balance-scale"></i> Quantity (per month)</label>
+                                    <div class="quantity-row">
+                                        <input type="number" id="inqQuantity" name="quantity" min="0" step="0.01" placeholder="e.g., 50" required>
+                                        <select id="inqQuantityUnit" name="quantityUnit">
+                                            <option>MT</option>
+                                            <option>Kg</option>
+                                            <option>Tonnes</option>
+                                            <option>Quintals</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label for="inqBudget"><i class="fas fa-rupee-sign"></i> Budget Range</label>
+                                    <input type="text" id="inqBudget" name="budget" placeholder="e.g., ₹20,000 – ₹30,000 per month" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Crop Requirements -->
+                        <div class="supplier-section">
+                            <h3><i class="fas fa-seedling"></i> Crop Requirement</h3>
+                            <p class="supplier-note">Choose one or more crops you're looking for.</p>
+                            <div class="crop-chips">
+                                <label class="crop-chip"><input type="checkbox" name="crops" value="Rice"><span><i class="fas fa-leaf"></i> Rice</span></label>
+                                <label class="crop-chip"><input type="checkbox" name="crops" value="Wheat"><span><i class="fas fa-wheat-awn"></i> Wheat</span></label>
+                                <label class="crop-chip"><input type="checkbox" name="crops" value="Cotton"><span><i class="fas fa-cloud"></i> Cotton</span></label>
+                                <label class="crop-chip"><input type="checkbox" name="crops" value="Sugarcane"><span><i class="fas fa-cubes"></i> Sugarcane</span></label>
+                                <label class="crop-chip"><input type="checkbox" name="crops" value="Maize"><span><i class="fas fa-corn"></i> Maize</span></label>
+                                <label class="crop-chip"><input type="checkbox" name="crops" value="Pulses"><span><i class="fas fa-circle"></i> Pulses</span></label>
+                                <label class="crop-chip"><input type="checkbox" name="crops" value="Vegetables"><span><i class="fas fa-carrot"></i> Vegetables</span></label>
+                                <label class="crop-chip"><input type="checkbox" name="crops" value="Fruits"><span><i class="fas fa-apple-alt"></i> Fruits</span></label>
+                            </div>
+                        </div>
+
+                        <!-- Additional Requirements -->
+                        <div class="supplier-section">
+                            <h3><i class="fas fa-clipboard-list"></i> Additional Requirements</h3>
+                            <div class="supplier-grid-3">
+                                <div class="form-group">
+                                    <label for="inqQuantityStandard">Quantity Standard</label>
+                                    <select id="inqQuantityStandard" name="quantityStandard">
+                                        <option value="" selected>No preference</option>
+                                        <option>Fixed monthly</option>
+                                        <option>Variable monthly</option>
+                                        <option>One-time lot</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="inqDelivery">Delivery</label>
+                                    <select id="inqDelivery" name="delivery">
+                                        <option value="" selected>No preference</option>
+                                        <option>FOB</option>
+                                        <option>CIF</option>
+                                        <option>Door delivery</option>
+                                        <option>Pickup</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="inqPreference">Preference</label>
+                                    <select id="inqPreference" name="preference">
+                                        <option value="" selected>No preference</option>
+                                        <option>Organic</option>
+                                        <option>Non-GMO</option>
+                                        <option>Certified</option>
+                                        <option>Local</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="inqNotes"><i class="fas fa-comment"></i> Notes (optional)</label>
+                                <textarea id="inqNotes" name="notes" rows="4" placeholder="Share any specs, timelines, packaging, quality grades, certifications, or other details..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Consent -->
+                        <div class="supplier-consent">
+                            <label>
+                                <input type="checkbox" id="inqConsent">
+                                <span>I agree to be contacted about my request.</span>
+                            </label>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="supplier-actions">
+                            <button type="submit" class="submit-btn">
+                                <i class="fab fa-whatsapp"></i> Send Request on WhatsApp
+                            </button>
+                            <button type="button" id="saveDraftBtn" class="supplier-secondary-btn">
+                                <i class="fas fa-save"></i> Save Draft
+                            </button>
+                            <button type="button" id="resetInquiryBtn" class="supplier-secondary-btn">
+                                <i class="fas fa-redo"></i> Reset
+                            </button>
+                        </div>
+                        <p class="form-channel-note">
+                            <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                            Opens WhatsApp with your details filled in — tap send to reach our team.
+                        </p>
+                    </form>
+                </div>
+            </div>
+
+            <!-- About Section -->
+            <div id="about-section" class="page-section">
+                <div class="page-header">
+                    <button class="back-btn" onclick="showSection('home')">
+                        <i class="fas fa-arrow-left"></i> Back to Home
+                    </button>
+                    <h1 class="page-title">
+                        <i class="fas fa-leaf"></i>
+                        About DAMGO AgriTech
+                    </h1>
+                    <p class="page-description">
+                        Revolutionizing agriculture through innovative technology and sustainable farming solutions
+                    </p>
+                </div>
+
+                <div class="about-container">
+                    <div class="about-content">
+                        <div class="about-card">
+                            <div class="about-image">
+                                <img src="/about/mission.jpg" alt="Farmer and tractor working in a paddy field" width="800" height="600" loading="lazy" decoding="async">
+                            </div>
+                            <h3>Our Mission</h3>
+                            <p>To empower farmers worldwide with cutting-edge agricultural technology, making farming more efficient, sustainable, and profitable through AI-powered solutions.</p>
+                        </div>
+
+                        <div class="about-card">
+                            <div class="about-image">
+                                <img src="/about/technology.jpg" alt="Farmer using a tablet to monitor crops" width="800" height="600" loading="lazy" decoding="async">
+                            </div>
+                            <h3>Our Technology</h3>
+                            <p>Advanced AI algorithms for crop disease detection, machine learning for yield prediction, and IoT integration for smart farming solutions.</p>
+                        </div>
+
+                        <div class="about-card">
+                            <div class="about-image">
+                                <img src="/about/sustainability.jpg" alt="Hands holding healthy dark soil" width="800" height="600" loading="lazy" decoding="async">
+                            </div>
+                            <h3>Sustainability</h3>
+                            <p>Promoting eco-friendly farming practices, reducing chemical usage, and supporting sustainable agriculture for future generations.</p>
+                        </div>
+                    </div>
+
+                    <div class="stats-section">
+                        <h3>Our Impact</h3>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="stat-number">50,000+</div>
+                                <div class="stat-label">Farmers Helped</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">1M+</div>
+                                <div class="stat-label">Acres Monitored</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">95%</div>
+                                <div class="stat-label">Accuracy Rate</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">24/7</div>
+                                <div class="stat-label">Support Available</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Section -->
+            <div id="contact-section" class="page-section">
+                <div class="page-header">
+                    <button class="back-btn" onclick="showSection('home')">
+                        <i class="fas fa-arrow-left"></i> Back to Home
+                    </button>
+                    <h1 class="page-title">
+                        <i class="fas fa-envelope"></i>
+                        Contact Us
+                    </h1>
+                    <p class="page-description">
+                        Get in touch with our agricultural experts for support and guidance
+                    </p>
+                </div>
+
+                <div class="contact-container">
+                    <div class="contact-card">
+                        <h3>Get in Touch</h3>
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <div>
+                                <h4>Address</h4>
+                                <p>DAMGO AgriTech Solutions<br>Agricultural Technology Park<br>Hyderabad, Telangana 500001</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <div>
+                                <h4>Phone</h4>
+                                <p><a href="tel:1234567890">1234567890</a><br>Support: <a href="tel:1234567890">1234567890</a></p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <div>
+                                <h4>Email</h4>
+                                <p>damgo8500@gmail.com<br>support@damgo.com</p>
+                            </div>
+                        </div>
+                        
+                        <div class="contact-item">
+                            <i class="fas fa-clock"></i>
+                            <div>
+                                <h4>Working Hours</h4>
+                                <p>Monday - Friday: 9:00 AM - 6:00 PM<br>Saturday: 9:00 AM - 2:00 PM</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="contact-form-card">
+                        <h3>Send us a Message</h3>
+                        <form id="contactForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="contactName">
+                                        <i class="fas fa-user"></i>
+                                        Name
+                                    </label>
+                                    <input type="text" id="contactName" name="name" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="contactEmail">
+                                        <i class="fas fa-envelope"></i>
+                                        Email
+                                    </label>
+                                    <input type="email" id="contactEmail" name="email" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="contactPhone">
+                                        <i class="fas fa-phone"></i>
+                                        Phone
+                                    </label>
+                                    <input type="tel" id="contactPhone" name="phone">
+                                </div>
+                                <div class="form-group">
+                                    <label for="contactSubject">
+                                        <i class="fas fa-tag"></i>
+                                        Subject
+                                    </label>
+                                    <input type="text" id="contactSubject" name="subject" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="contactMessage">
+                                    <i class="fas fa-comment"></i>
+                                    Message
+                                </label>
+                                <textarea id="contactMessage" name="message" required></textarea>
+                            </div>
+                            
+                            <button type="submit" class="submit-btn">
+                                <i class="fab fa-whatsapp"></i>
+                                Send Message on WhatsApp
+                            </button>
+                            <p class="form-channel-note">
+                                <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                                Opens WhatsApp with your message filled in — tap send to reach our team.
+                            </p>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Videos Section -->
+            <div id="videos-section" class="page-section">
+                <div class="page-header">
+                    <button class="back-btn" onclick="showSection('home')">
+                        <i class="fas fa-arrow-left"></i> Back to Home
+                    </button>
+                    <h1 class="page-title">
+                        <i class="fas fa-play-circle"></i>
+                        DAMGO Academy
+                    </h1>
+                    <p class="page-description">
+                        Learn modern farming techniques and best practices from agricultural experts
+                    </p>
+                </div>
+
+                <div class="videos-grid">
+    <div class="video-card">
+        <div class="video-thumbnail">
+            <img src="/videos/crop-management.jpg" alt="Crop rotation and soil health">
+            <button class="video-thumbnail-play" type="button" data-video="crop" aria-label="Play Modern Crop Management video">
+                <span class="video-play-badge"><i class="fas fa-play" aria-hidden="true"></i></span>
+            </button>
+        </div>
+        <h3>Modern Crop Management</h3>
+        <p>See how crop rotation protects soil health and reduces pest pressure.</p>
+        <button class="service-btn video-watch-btn" type="button" data-video="crop">
+            <i class="fas fa-play"></i> Watch Video
+        </button>
+    </div>
+
+    <div class="video-card">
+        <div class="video-thumbnail">
+            <img src="/videos/smart-irrigation.jpg" alt="Drip irrigation setup">
+            <button class="video-thumbnail-play" type="button" data-video="irrigation" aria-label="Play Smart Irrigation Systems video">
+                <span class="video-play-badge"><i class="fas fa-play" aria-hidden="true"></i></span>
+            </button>
+        </div>
+        <h3>Smart Irrigation Systems</h3>
+        <p>A step-by-step guide to setting up drip irrigation on a small farm.</p>
+        <button class="service-btn video-watch-btn" type="button" data-video="irrigation">
+            <i class="fas fa-play"></i> Watch Video
+        </button>
+    </div>
+
+    <div class="video-card">
+        <div class="video-thumbnail">
+            <img src="/videos/organic-farming.jpg" alt="Natural organic farming">
+            <button class="video-thumbnail-play" type="button" data-video="organic" aria-label="Play Organic Farming Practices video">
+                <span class="video-play-badge"><i class="fas fa-play" aria-hidden="true"></i></span>
+            </button>
+        </div>
+        <h3>Organic Farming Practices</h3>
+        <p>A real farm story on building healthy soil with natural inputs.</p>
+        <button class="service-btn video-watch-btn" type="button" data-video="organic">
+            <i class="fas fa-play"></i> Watch Video
+        </button>
+    </div>
+</div>
+</div>
+
+<!-- Agri Store Section -->
+<div id="buy-products-section" class="page-section">
+    <div class="page-header">
+        <button class="back-btn" onclick="showSection('home')">
+            <i class="fas fa-arrow-left"></i> Back to Home
+        </button>
+        <h1 class="page-title">
+            <i class="fas fa-shopping-cart"></i>
+            Premium Agri Store
+        </h1>
+        <p class="page-description">
+            Premium agricultural marketplace - Quality seeds, organic solutions, and modern farming equipment
+        </p>
+    </div>
+
+    <div class="store-cart-row">
+        <p><i class="fas fa-circle-info" aria-hidden="true"></i> Prices are per pack. Delivery ₹49 — free on orders above ₹1,000.</p>
+        <button type="button" class="store-cart-open" data-cart-open>
+            <i class="fas fa-shopping-bag" aria-hidden="true"></i> Cart
+            <span class="cart-count" hidden>0</span>
+        </button>
+    </div>
+
+    <div class="products-grid">
+        <div class="product-card">
+            <div class="product-image">
+                <img src="/products/bio-pesticide.jpg" alt="Hand spraying a plant with a bio-pesticide sprayer" width="800" height="600" loading="lazy">
+            </div>
+            <h3>Organic Bio-Pesticide</h3>
+            <p class="price">₹450 <span class="product-unit">/ bottle</span></p>
+            <p>Eco-friendly pest control solution</p>
+            <button class="buy-btn shop-add-btn" type="button" data-shop-add="organic-bio-pesticide">
+                <i class="fas fa-cart-plus" aria-hidden="true"></i>
+                <span data-add-label>Add to Cart</span>
+            </button>
+        </div>
+
+        <div class="product-card">
+            <div class="product-image">
+                <img src="/products/hybrid-seeds.jpg" alt="A handful of certified hybrid seeds" width="800" height="600" loading="lazy">
+            </div>
+            <h3>Premium Hybrid Seeds</h3>
+            <p class="price">₹200 <span class="product-unit">/ kg</span></p>
+            <p>High-yield certified seeds</p>
+            <button class="buy-btn shop-add-btn" type="button" data-shop-add="premium-hybrid-seeds">
+                <i class="fas fa-cart-plus" aria-hidden="true"></i>
+                <span data-add-label>Add to Cart</span>
+            </button>
+        </div>
+
+        <div class="product-card">
+            <div class="product-image">
+                <img src="/products/tool-kit.jpg" alt="Set of farming hand tools" width="800" height="600" loading="lazy">
+            </div>
+            <h3>Smart Farming Tools</h3>
+            <p class="price">₹1,500 <span class="product-unit">/ set</span></p>
+            <p>Professional tool kit</p>
+            <button class="buy-btn shop-add-btn" type="button" data-shop-add="smart-farming-tools">
+                <i class="fas fa-cart-plus" aria-hidden="true"></i>
+                <span data-add-label>Add to Cart</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Machinery Rental Section -->
+<div id="harvesting-section" class="page-section rental-section">
+    <div class="page-header rental-header">
+        <button class="back-btn" onclick="showSection('home')">
+            <i class="fas fa-arrow-left"></i> Back to Home
+        </button>
+        <span class="rental-eyebrow"><i class="fas fa-tractor" aria-hidden="true"></i> Farm machinery, without the purchase cost</span>
+        <h1 class="page-title">
+            <i class="fas fa-tractor"></i>
+            Machinery Rental
+        </h1>
+        <p class="page-description">
+            Choose the machine you need and request your dates. We will confirm availability, the final rate and delivery details with you.
+        </p>
+    </div>
+
+    <div class="rental-notice">
+        <div class="rental-notice-copy">
+            <i class="fas fa-circle-info" aria-hidden="true"></i>
+            <p><strong>Rates are starting estimates.</strong> Fuel, operator and transport are confirmed before booking. No online payment is collected.</p>
+        </div>
+        <a class="rental-help-link" href="https://wa.me/911234567890?text=Hello%20DAMGO%2C%20I%20have%20a%20question%20about%20machinery%20rental." target="_blank" rel="noopener noreferrer">
+            <i class="fab fa-whatsapp" aria-hidden="true"></i> Ask about a machine
+        </a>
+    </div>
+
+    <div class="machinery-grid rental-grid">
+        <article class="machinery-card rental-card">
+            <div class="machinery-image rental-image">
+                <img src="/machinery/combine-harvester.jpg" alt="Combine harvester cutting a golden crop" width="900" height="675" loading="lazy">
+                <span class="rental-badge">Harvesting</span>
+            </div>
+            <div class="rental-card-body">
+                <div class="rental-card-heading">
+                    <h3>Combine Harvester</h3>
+                    <p class="rental-rate">₹2,000 <small>/ day</small></p>
+                </div>
+                <p class="rental-summary">Cuts, threshes and cleans grain in one pass.</p>
+                <ul class="rental-specs">
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Paddy, wheat and maize</li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i> For medium to large fields</li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Fuel and operator confirmed separately</li>
+                </ul>
+                <div class="rental-card-footer">
+                    <a class="rental-book-btn" href="https://wa.me/911234567890" data-rental-book="combine-harvester" aria-label="Book Combine Harvester">
+                        <span>Book Now</span>
+                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                    <p>Starting rate. Final quote after location check.</p>
+                </div>
+            </div>
+        </article>
+
+        <article class="machinery-card rental-card">
+            <div class="machinery-image rental-image">
+                <img src="/machinery/threshing-machine.jpg" alt="Farmer feeding harvested crop into a threshing machine" width="900" height="675" loading="lazy">
+                <span class="rental-badge">Post-harvest</span>
+            </div>
+            <div class="rental-card-body">
+                <div class="rental-card-heading">
+                    <h3>Threshing Machine</h3>
+                    <p class="rental-rate">₹800 <small>/ day</small></p>
+                </div>
+                <p class="rental-summary">Separates grain from harvested stalks.</p>
+                <ul class="rental-specs">
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Paddy, wheat and pulses</li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Works for small and medium holdings</li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Power source confirmed before booking</li>
+                </ul>
+                <div class="rental-card-footer">
+                    <a class="rental-book-btn" href="https://wa.me/911234567890" data-rental-book="threshing-machine" aria-label="Book Threshing Machine">
+                        <span>Book Now</span>
+                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                    <p>Starting rate. Final quote after location check.</p>
+                </div>
+            </div>
+        </article>
+
+        <article class="machinery-card rental-card">
+            <div class="machinery-image rental-image">
+                <img src="/machinery/seed-drill.jpg" alt="Tractor-drawn seed drill ready for sowing" width="900" height="675" loading="lazy">
+                <span class="rental-badge">Sowing</span>
+            </div>
+            <div class="rental-card-body">
+                <div class="rental-card-heading">
+                    <h3>Precision Seed Drill</h3>
+                    <p class="rental-rate">₹600 <small>/ day</small></p>
+                </div>
+                <p class="rental-summary">Places seed and fertiliser at a steady depth.</p>
+                <ul class="rental-specs">
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Maize, cotton and pulses</li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Tractor-drawn implement</li>
+                    <li><i class="fas fa-check" aria-hidden="true"></i> Tractor compatibility confirmed before booking</li>
+                </ul>
+                <div class="rental-card-footer">
+                    <a class="rental-book-btn" href="https://wa.me/911234567890" data-rental-book="precision-seed-drill" aria-label="Book Precision Seed Drill">
+                        <span>Book Now</span>
+                        <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                    <p>Starting rate. Final quote after location check.</p>
+                </div>
+            </div>
+        </article>
+    </div>
+
+    <section class="rental-how" aria-labelledby="rentalHowTitle">
+        <div class="rental-how-heading">
+            <span class="rental-eyebrow">Simple process</span>
+            <h2 id="rentalHowTitle">How renting works</h2>
+        </div>
+        <div class="rental-steps">
+            <div class="rental-step">
+                <span class="rental-step-number">1</span>
+                <h3>Choose your machine</h3>
+                <p>Compare the machines and starting rates above.</p>
+            </div>
+            <div class="rental-step">
+                <span class="rental-step-number">2</span>
+                <h3>Send your field details</h3>
+                <p>Your date, location and land size help us check availability.</p>
+            </div>
+            <div class="rental-step">
+                <span class="rental-step-number">3</span>
+                <h3>Confirm on WhatsApp</h3>
+                <p>We confirm the final rate, operator and transport before the machine is booked.</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="rental-terms">
+        <h2><i class="fas fa-clipboard-check" aria-hidden="true"></i> Before you book</h2>
+        <ul>
+            <li><i class="fas fa-check" aria-hidden="true"></i> Rates can vary by district, season and field size.</li>
+            <li><i class="fas fa-check" aria-hidden="true"></i> Fuel, operator and transport are quoted separately unless confirmed.</li>
+            <li><i class="fas fa-check" aria-hidden="true"></i> A security deposit may be requested by the rental partner.</li>
+            <li><i class="fas fa-check" aria-hidden="true"></i> Your booking is confirmed only after our team replies on WhatsApp.</li>
+        </ul>
+    </div>
+</div>
+        </div>
+    </main>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <button class="modal-close" id="modalClose">
+                <i class="fas fa-times"></i>
+            </button>
+            
+            <h2 class="modal-title" id="modalTitle">Login</h2>
+            
+            <form class="modal-form" id="authForm">
+                <!-- Login Form -->
+                <div class="form-section" id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" name="password" required>
+                    </div>
+                </div>
+                
+                <!-- Register Form -->
+                <div class="form-section" id="registerForm" style="display: none;">
+                    <div class="form-group">
+                        <label for="registerName">
+                            <i class="fas fa-user"></i>
+                            Name
+                        </label>
+                        <input type="text" id="registerName" name="name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="registerPhone">
+                            <i class="fas fa-phone"></i>
+                            Phone
+                        </label>
+                        <input type="tel" id="registerPhone" name="phone" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="registerState">
+                                <i class="fas fa-map-marker-alt"></i>
+                                State
+                            </label>
+                            <select id="registerState" name="state" required>
+                                <option value="">Select State</option>
+                                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                                <option value="Telangana">Telangana</option>
+                                <option value="Maharashtra">Maharashtra</option>
+                                <option value="Punjab">Punjab</option>
+                                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                                <option value="Karnataka">Karnataka</option>
+                                <option value="Tamil Nadu">Tamil Nadu</option>
+                                <option value="Gujarat">Gujarat</option>
+                                <option value="Rajasthan">Rajasthan</option>
+                                <option value="West Bengal">West Bengal</option>
+                                <option value="Madhya Pradesh">Madhya Pradesh</option>
+                                <option value="Haryana">Haryana</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="registerDistrict">District</label>
+                            <input type="text" id="registerDistrict" name="district" placeholder="e.g., Hyderabad" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="registerAcres">
+                            <i class="fas fa-seedling"></i>
+                            How many acres do you have?
+                        </label>
+                        <input type="number" id="registerAcres" name="acres" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="registerEmail">Email</label>
+                        <input type="email" id="registerEmail" name="email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="registerPassword">Password</label>
+                        <input type="password" id="registerPassword" name="password" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="submit-btn" id="submitBtn">Login</button>
+            </form>
+            
+            <div class="form-toggle">
+                <button type="button" class="toggle-btn" id="toggleBtn">
+                    Don't have an account? Register
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="social-links">
+ <a href="https://www.facebook.com/profile.php?id=61596849223346" class="social-login social-facebook" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+ <i class="fab fa-facebook-f" aria-hidden="true"></i>
+ <span>Facebook</span>
+ </a>
+ <a href="https://www.instagram.com/damgo2198/" class="social-login social-instagram" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+ <i class="fab fa-instagram" aria-hidden="true"></i>
+ <span>Instagram</span>
+ </a>
+ <a href="https://x.com/damgo7r" class="social-login social-x" target="_blank" rel="noopener noreferrer" aria-label="DAMGO on X (formerly Twitter)">
+ <i class="fa-brands fa-x-twitter" aria-hidden="true"></i>
+ <span>X</span>
+ </a>
+</div>
+                
+                <nav class="footer-legal" aria-label="Site policies">
+                    <a href="privacy.html">Privacy Policy</a>
+                    <a href="terms.html">Terms of Service</a>
+                    <a href="shipping.html">Shipping &amp; Returns</a>
+                    <a href="refunds.html">Refund Policy</a>
+                </nav>
+                
+                <div class="footer-text">
+                    <p>&copy; 2026 DAMGO AgriTech. All rights reserved.</p>
+                    <p class="footer-subtitle">Empowering farmers with cutting-edge AI agricultural technology</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Educational video player -->
+<dialog class="video-modal" id="videoModal" aria-labelledby="videoModalTitle">
+    <button class="video-modal-close" type="button" data-video-close aria-label="Close video">
+        <i class="fas fa-times" aria-hidden="true"></i>
+    </button>
+    <div class="video-modal-inner">
+        <div class="video-frame">
+            <iframe id="videoFrame" src="" title="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+        <div class="video-modal-copy">
+            <span class="video-modal-kicker" id="videoModalKicker">DAMGO Learning</span>
+            <h2 id="videoModalTitle"></h2>
+            <p id="videoModalDescription"></p>
+            <a class="video-modal-link" id="videoModalLink" href="#" target="_blank" rel="noopener noreferrer">
+                Watch on YouTube <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+        </div>
+    </div>
+</dialog>
+
+<!-- Machinery rental request -->
+<dialog class="rental-dialog" id="rentalDialog" aria-labelledby="rentalDialogTitle">
+    <div class="rental-dialog-content" id="rentalDialogContent"></div>
+</dialog>
+
+<!-- Shopping cart -->
+<dialog class="cart-dialog" id="cartDialog" aria-labelledby="cartDialogTitle">
+    <div class="cart-dialog-inner" id="cartDialogContent"></div>
+</dialog>
+
+<button class="shop-cart-fab" id="shopCartFab" type="button" data-cart-open hidden aria-label="View cart">
+    <span class="shop-fab-left"><i class="fas fa-shopping-bag" aria-hidden="true"></i> <span id="shopFabCount">0</span><span class="shop-fab-label"> items</span></span>
+    <strong id="shopFabTotal">₹0</strong>
+    <span class="shop-fab-action"><i class="fas fa-cart-shopping shop-fab-cart-icon" aria-hidden="true"></i><span class="shop-fab-label">View cart</span> <i class="fas fa-chevron-right shop-fab-chevron" aria-hidden="true"></i></span>
+</button>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAMGO enquiries</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+  :root { --ink:#0e3324; --muted:#5d6b61; --line:#e2e7d9; --paper:#fffcf5; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:Inter,-apple-system,BlinkMacSystemFont,sans-serif; background:#f4f6ef; color:var(--ink); }
+  header { background:linear-gradient(118deg,#08261a,#0f3526 60%,#164a34); color:#fffdf4; padding:1rem 1.25rem; display:flex; flex-wrap:wrap; gap:.75rem 1.25rem; align-items:center; justify-content:space-between; }
+  header h1 { font-size:1.05rem; margin:0; letter-spacing:.02em; }
+  header .meta { font-size:.78rem; color:rgba(255,253,244,.75); }
+  header a { color:#e2c07b; font-size:.8rem; font-weight:600; text-decoration:none; }
+  main { max-width:1080px; margin:0 auto; padding:1.25rem; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; align-items:center; }
+  .toolbar button { font:inherit; font-size:.8rem; font-weight:600; padding:.45rem .85rem; border-radius:999px; border:1px solid var(--line); background:var(--paper); color:var(--ink); cursor:pointer; }
+  .toolbar button[aria-pressed="true"] { background:var(--ink); color:#fffcf5; border-color:var(--ink); }
+  .search { flex:1; min-width:180px; font:inherit; font-size:.85rem; padding:.5rem .8rem; border-radius:10px; border:1px solid var(--line); background:#fff; }
+  .count { font-size:.8rem; color:var(--muted); }
+  .list { display:grid; gap:.75rem; }
+  .card { background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:1rem 1.1rem; box-shadow:0 8px 24px rgba(8,38,26,.06); }
+  .card-top { display:flex; flex-wrap:wrap; gap:.4rem .75rem; align-items:baseline; margin-bottom:.45rem; }
+  .tag { font-size:.66rem; font-weight:800; letter-spacing:.1em; text-transform:uppercase; padding:.18rem .5rem; border-radius:999px; background:#e8efe0; color:#1c5238; }
+  .tag.supplier { background:#f6ead2; color:#7a5614; }
+  .tag.order { background:#e2ecf6; color:#1c4567; }
+  .subject { font-weight:700; font-size:.95rem; }
+  .when { font-size:.75rem; color:var(--muted); margin-left:auto; }
+  .who { font-size:.85rem; color:#2a3a31; margin-bottom:.5rem; }
+  .who a { color:#1c5238; }
+  .details { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.78rem; white-space:pre-wrap; background:#f7f8f2; border:1px solid var(--line); border-radius:10px; padding:.6rem .7rem; margin:.35rem 0 0; color:#33443a; }
+  .msg { font-size:.85rem; white-space:pre-wrap; margin:.5rem 0 0; }
+  .empty { text-align:center; color:var(--muted); padding:3rem 1rem; font-size:.9rem; }
+  .login { max-width:340px; margin:12vh auto; background:var(--paper); border:1px solid var(--line); border-radius:18px; padding:1.6rem; box-shadow:0 20px 50px rgba(8,38,26,.12); }
+  .login h1 { font-size:1.15rem; margin:0 0 .4rem; }
+  .login p { font-size:.82rem; color:var(--muted); margin:0 0 1rem; }
+  .login input { width:100%; font:inherit; padding:.6rem .8rem; border-radius:10px; border:1px solid var(--line); margin-bottom:.7rem; }
+  .login button { width:100%; font:inherit; font-weight:700; padding:.65rem; border-radius:10px; border:0; background:var(--ink); color:#fffcf5; cursor:pointer; }
+  .error { color:#a33a1f; font-size:.8rem; margin:.2rem 0 .6rem; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>DAMGO enquiries</h1>
+    <div class="meta" id="meta">Loading…</div>
+  </div>
+  <div><a href="/">Back to site</a></div>
+</header>
+<main>
+  <div id="loginView" class="login" hidden>
+    <h1>Team sign in</h1>
+    <p>Enter the team token set for the site server.</p>
+    <form id="loginForm">
+      <input id="tokenInput" type="password" autocomplete="current-password" placeholder="Team token" required>
+      <div class="error" id="loginError" hidden>That token was not accepted.</div>
+      <button type="submit">Open enquiries</button>
+    </form>
+  </div>
+
+  <div id="listView" hidden>
+    <div class="toolbar">
+      <button type="button" data-filter="" aria-pressed="true">All</button>
+      <button type="button" data-filter="contact" aria-pressed="false">Contact</button>
+      <button type="button" data-filter="supplier" aria-pressed="false">Supplier</button>
+      <button type="button" data-filter="order" aria-pressed="false">Orders</button>
+      <input class="search" id="search" type="search" placeholder="Search name, phone, order ID">
+      <button type="button" id="refresh">Refresh</button>
+      <span class="count" id="count"></span>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="empty" id="empty" hidden>No enquiries match this filter.</div>
+  </div>
+</main>
+<script>
+(function () {
+  var TOKEN_KEY = 'damgoAdminToken';
+  var state = { token: '', items: [], filter: '', query: '' };
+  var loginView = document.getElementById('loginView');
+  var listView = document.getElementById('listView');
+  var list = document.getElementById('list');
+  var empty = document.getElementById('empty');
+  var count = document.getElementById('count');
+  var meta = document.getElementById('meta');
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function showLogin(message) {
+    loginView.hidden = false;
+    listView.hidden = true;
+    if (message) {
+      var error = document.getElementById('loginError');
+      error.textContent = message;
+      error.hidden = false;
+    }
+  }
+
+  function load() {
+    fetch('/api/enquiries', { headers: { Authorization: 'Bearer ' + state.token } })
+      .then(function (res) {
+        if (res.status === 401) { sessionStorage.removeItem(TOKEN_KEY); throw new Error('ADMIN_DENIED'); }
+        if (!res.ok) throw new Error('Request failed');
+        return res.json();
+      })
+      .then(function (data) {
+        state.items = data.enquiries || [];
+        loginView.hidden = true;
+        listView.hidden = false;
+        meta.textContent = state.items.length + ' saved · updated ' + new Date().toLocaleTimeString();
+        render();
+      })
+      .catch(function (error) {
+        if (error.message === 'ADMIN_DENIED') showLogin('That token was not accepted.');
+        else showLogin('Could not load enquiries. Check the server and try again.');
+      });
+  }
+
+  function render() {
+    var query = state.query.trim().toLowerCase();
+    var rows = state.items.filter(function (item) {
+      if (state.filter && item.type !== state.filter) return false;
+      if (!query) return true;
+      return [item.name, item.phone, item.email, item.subject, item.message].join(' ').toLowerCase().indexOf(query) !== -1;
+    });
+    count.textContent = rows.length + ' shown';
+    empty.hidden = rows.length > 0;
+    list.innerHTML = rows.map(function (item) {
+      var when = item.receivedAt ? new Date(item.receivedAt).toLocaleString() : '';
+      var subject = item.subject || (item.type === 'supplier' ? 'Supplier request' : item.type === 'order' ? 'Order' : 'Contact message');
+      return '<article class="card">' +
+        '<div class="card-top"><span class="tag ' + escapeHtml(item.type) + '">' + escapeHtml(item.type) + '</span>' +
+        '<span class="subject">' + escapeHtml(subject) + '</span>' +
+        '<span class="when">' + escapeHtml(when) + '</span></div>' +
+        '<div class="who"><strong>' + escapeHtml(item.name || 'Unnamed') + '</strong>' +
+        (item.phone ? ' · <a href="tel:' + escapeHtml(item.phone) + '">' + escapeHtml(item.phone) + '</a>' : '') +
+        (item.email ? ' · <a href="mailto:' + escapeHtml(item.email) + '">' + escapeHtml(item.email) + '</a>' : '') +
+        '</div>' +
+        (item.details ? '<pre class="details">' + escapeHtml(item.details) + '</pre>' : '') +
+        (item.message ? '<p class="msg">' + escapeHtml(item.message) + '</p>' : '') +
+        '<div class="when">' + escapeHtml(item.id || '') + '</div>' +
+        '</article>';
+    }).join('');
+  }
+
+  document.getElementById('loginForm').addEventListener('submit', function (event) {
+    event.preventDefault();
+    state.token = document.getElementById('tokenInput').value.trim();
+    sessionStorage.setItem(TOKEN_KEY, state.token);
+    load();
+  });
+
+  document.querySelectorAll('[data-filter]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      state.filter = button.getAttribute('data-filter');
+      document.querySelectorAll('[data-filter]').forEach(function (other) {
+        other.setAttribute('aria-pressed', String(other === button));
+      });
+      render();
+    });
+  });
+
+  document.getElementById('search').addEventListener('input', function (event) {
+    state.query = event.target.value;
+    render();
+  });
+
+  document.getElementById('refresh').addEventListener('click', load);
+
+  state.token = sessionStorage.getItem(TOKEN_KEY) || '';
+  if (state.token) load();
+  else showLogin();
+})();
+</script>
+</body>
+</html>
