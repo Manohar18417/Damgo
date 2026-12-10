@@ -2,7 +2,7 @@ const SHOP_CART_KEY = 'damgoShopCartV1';
 const SHOP_FREE_DELIVERY = 1000;
 const SHOP_DELIVERY_FEE = 49;
 const SHOP_MAX_QTY = 10;
-const SHOP_WHATSAPP = '911234567890';
+const SHOP_WHATSAPP = '918500097080';
 
 const SHOP_PRODUCTS = [
  {

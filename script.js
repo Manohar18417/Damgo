@@ -1,6 +1,7 @@
 import { initializeShop, syncShopVisibility } from './shop.js';
 import { initializeProfitCalculator } from './profit-calculator.js';
 import { initializeMachineryRental } from './rental.js';
+import { initializeLiveDesk } from './live-desk.js';
 
 // DAMGO Agricultural Platform - Complete JavaScript Functionality
 
@@ -111,7 +112,6 @@ const stateWeatherData = {
 const diseaseDatabase = {
     'leaf_spot': {
         name: 'Leaf Spot Disease',
-        confidence: '92%',
         description: 'Leaf spot is a common fungal disease that affects many crops. It appears as small, dark spots on leaves that can expand and merge, causing leaf yellowing and premature drop.',
         treatments: [
             'Apply copper-based fungicide spray every 7-10 days',
@@ -130,7 +130,6 @@ const diseaseDatabase = {
     },
     'blight': {
         name: 'Early Blight',
-        confidence: '88%',
         description: 'Early blight is a fungal disease that causes dark, concentric ring spots on leaves. It typically starts on older leaves and progresses upward, potentially affecting fruit quality.',
         treatments: [
             'Apply chlorothalonil or mancozeb fungicide',
@@ -149,7 +148,6 @@ const diseaseDatabase = {
     },
     'powdery_mildew': {
         name: 'Powdery Mildew',
-        confidence: '95%',
         description: 'Powdery mildew appears as white, powdery spots on leaves and stems. It thrives in warm, dry conditions and can significantly reduce plant vigor and yield.',
         treatments: [
             'Apply sulfur-based fungicide spray',
@@ -640,6 +638,7 @@ function initializeApp() {
     initializeShop(showNotification);
     initializeProfitCalculator();
     initializeMachineryRental(showNotification);
+    initializeLiveDesk();
 }
 
 // Setup all event listeners
@@ -1234,6 +1233,9 @@ async function loadLiveWeather(location, requestId) {
         weatherLastUpdate = Date.now();
         weatherLastUtcOffset = Number.isFinite(data.utc_offset_seconds) ? data.utc_offset_seconds : null;
         weatherLastData = weatherData;
+        window.dispatchEvent(new CustomEvent('damgo:weather-location', {
+            detail: { latitude: location.latitude, longitude: location.longitude, label: location.label }
+        }));
 
         renderWeather(weatherData, `Live · ${location.label} · ${formatWeatherTime(weatherLastUpdate, weatherLastUtcOffset)}`, 'live');
         setWeatherLoading(false);
@@ -1331,7 +1333,7 @@ function closeMobileMenu() {
 }
 
 // Contact + supplier requests are delivered through WhatsApp until a backend is connected.
-const CONTACT_WHATSAPP = '911234567890';
+const CONTACT_WHATSAPP = '918500097080';
 
 function openWhatsAppMessage(lines) {
     const text = lines
@@ -1932,7 +1934,7 @@ async function analyzeCropImage() {
     if (token !== cropAnalysisToken) return;
 
     const screening = screenCropHealth(features);
-    displayResults(screening.info, screening.confidence ? 'Confidence: ' + screening.confidence + '%' : '', describeCropSignals(features, screening.info));
+    displayResults(screening.info, 'Visual screening only — confirm with an agronomist', describeCropSignals(features, screening.info));
     setCropAnalyzeButton(analyzeBtn, null, false);
 
     if (model) {
@@ -2714,6 +2716,8 @@ function resetVideoModal() {
         frame.removeAttribute('src');
         frame.title = '';
     }
+    const link = document.getElementById('videoModalLink');
+    if (link) link.href = 'https://www.youtube.com/watch?v=hZjpUE29yes';
     document.body.classList.remove('video-modal-open');
     if (lastVideoTrigger && document.contains(lastVideoTrigger)) {
         lastVideoTrigger.focus({ preventScroll: true });

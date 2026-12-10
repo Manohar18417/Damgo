@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DAMGO - Advanced Agricultural Technology Platform</title>
     <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="live-desk.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <meta name="description" content="DAMGO brings farmers live weather, AI crop guidance, supplier connections, and agricultural market insights in one platform.">
     <link rel="canonical" href="https://damgo.beacon.host/">
@@ -103,6 +104,105 @@
                         smart advisory services, and modern agricultural solutions.
                     </p>
                 </div>
+
+                <!-- Live farm desk: weather, mandi, calendar and schemes -->
+                <section class="live-desk" id="liveDesk" aria-labelledby="liveDeskTitle" lang="en">
+                    <div class="live-desk-head">
+                        <div class="live-desk-heading">
+                            <span class="live-desk-kicker"><span class="live-desk-pulse" aria-hidden="true"></span> <span data-desk-i18n="kicker">Live farm desk</span></span>
+                            <h2 id="liveDeskTitle" data-desk-i18n="title">Today in your district</h2>
+                            <p class="live-desk-date"><i class="fas fa-calendar-day" aria-hidden="true"></i> <span id="liveDeskDate">—</span></p>
+                        </div>
+                        <div class="live-desk-language">
+                            <span data-desk-i18n="language">Language</span>
+                            <div class="live-desk-language-switch" role="group" aria-label="Dashboard language">
+                                <button type="button" data-desk-lang-btn="en" aria-pressed="true">English</button>
+                                <button type="button" data-desk-lang-btn="te" aria-pressed="false" lang="te">తెలుగు</button>
+                                <button type="button" data-desk-lang-btn="hi" aria-pressed="false" lang="hi">हिन्दी</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="live-desk-grid">
+                        <article class="live-card live-card-mandi">
+                            <div class="live-card-head">
+                                <div>
+                                    <span class="live-card-kicker" data-desk-i18n="mandiKicker">Mandi prices</span>
+                                    <h3 data-desk-i18n="mandiTitle">Today's mandi rates</h3>
+                                </div>
+                                <span class="live-badge" id="mandiDate">—</span>
+                            </div>
+                            <div class="mandi-controls">
+                                <label class="sr-only" for="mandiState" data-desk-i18n="stateLabel">State</label>
+                                <select id="mandiState"></select>
+                                <button type="button" class="live-refresh" id="mandiRefresh">
+                                    <i class="fas fa-rotate" aria-hidden="true"></i>
+                                    <span data-desk-i18n="refresh">Refresh</span>
+                                </button>
+                            </div>
+                            <div class="mandi-list" id="mandiList" aria-live="polite">
+                                <p class="live-loading" data-desk-i18n="mandiLoading">Loading today's prices…</p>
+                            </div>
+                            <div class="live-source">
+                                <span><i class="fas fa-database" aria-hidden="true"></i> <span data-desk-i18n="source">Source</span>: <a href="https://www.data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi" target="_blank" rel="noopener noreferrer">Agmarknet / data.gov.in</a></span>
+                                <span data-desk-i18n="perQuintal">₹ per quintal</span>
+                            </div>
+                            <p class="live-note" data-desk-i18n="mandiNote">Modal price for one recent quote per crop. Rates vary by variety, grade and arrival.</p>
+                        </article>
+
+                        <article class="live-card live-card-weather">
+                            <div class="live-card-head">
+                                <div>
+                                    <span class="live-card-kicker" data-desk-i18n="weatherKicker">Local weather</span>
+                                    <h3 data-desk-i18n="weatherTitle">5-day field outlook</h3>
+                                </div>
+                                <span class="live-badge live-badge-soft" id="forecastPlace">Hyderabad</span>
+                            </div>
+                            <ul class="forecast-list" id="forecastList" aria-live="polite">
+                                <li class="live-loading" data-desk-i18n="weatherLoading">Loading the forecast…</li>
+                            </ul>
+                            <div class="weather-advice">
+                                <i class="fas fa-lightbulb" aria-hidden="true"></i>
+                                <div>
+                                    <strong data-desk-i18n="fieldAdvice">Field advice</strong>
+                                    <p id="weatherAdvice" data-desk-i18n="weatherLoading">Loading the forecast…</p>
+                                </div>
+                            </div>
+                            <p class="live-weather-source"><i class="fas fa-satellite-dish" aria-hidden="true"></i> <span data-desk-i18n="forecastSource">Forecast</span>: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></p>
+                        </article>
+
+                        <article class="live-card live-card-calendar">
+                            <div class="live-card-head">
+                                <div>
+                                    <span class="live-card-kicker" data-desk-i18n="calendarKicker">Seasonal calendar</span>
+                                    <h3 id="calendarTitle">Rabi · December</h3>
+                                </div>
+                                <span class="live-badge live-badge-soft" id="calendarBadge">Rabi</span>
+                            </div>
+                            <div class="calendar-block">
+                                <h4 data-desk-i18n="sowNow">What to sow now</h4>
+                                <ul class="calendar-list" id="calendarSow"></ul>
+                            </div>
+                            <div class="calendar-block">
+                                <h4 data-desk-i18n="watchFor">Watch for</h4>
+                                <ul class="calendar-list calendar-list-watch" id="calendarWatch"></ul>
+                            </div>
+                            <p class="live-note" data-desk-i18n="calendarNote">General guidance for Telangana and Andhra Pradesh. Follow your local agriculture office for variety and dose advice.</p>
+                        </article>
+
+                        <article class="live-card live-card-schemes">
+                            <div class="live-card-head">
+                                <div>
+                                    <span class="live-card-kicker" data-desk-i18n="schemesKicker">Government support</span>
+                                    <h3 data-desk-i18n="schemesTitle">Schemes worth checking</h3>
+                                </div>
+                                <span class="live-badge live-badge-soft"><i class="fas fa-shield-halved" aria-hidden="true"></i></span>
+                            </div>
+                            <div class="scheme-list" id="schemesList"></div>
+                            <p class="live-note" data-desk-i18n="schemesNote">Eligibility can change. Confirm details and closing dates on the official portal before applying.</p>
+                        </article>
+                    </div>
+                </section>
 
                 <!-- Services Grid -->
                 <div class="services-grid">
@@ -232,7 +332,7 @@
                                 </div>
                                 <div class="disease-details">
                                     <h4 id="diseaseName">Disease Detected</h4>
-                                    <span class="confidence" id="confidence">Confidence: 95%</span>
+                                    <span class="confidence" id="confidence">Visual screening only — confirm with an agronomist</span>
                                 </div>
                             </div>
                             
@@ -803,23 +903,23 @@
                     </div>
 
                     <div class="stats-section">
-                        <h3>Our Impact</h3>
+                        <h3>What you can use today</h3>
                         <div class="stats-grid">
                             <div class="stat-card">
-                                <div class="stat-number">50,000+</div>
-                                <div class="stat-label">Farmers Helped</div>
+                                <div class="stat-number">10</div>
+                                <div class="stat-label">State rental desks</div>
                             </div>
                             <div class="stat-card">
-                                <div class="stat-number">1M+</div>
-                                <div class="stat-label">Acres Monitored</div>
+                                <div class="stat-number">3</div>
+                                <div class="stat-label">Machine categories</div>
                             </div>
                             <div class="stat-card">
-                                <div class="stat-number">95%</div>
-                                <div class="stat-label">Accuracy Rate</div>
+                                <div class="stat-number">5-day</div>
+                                <div class="stat-label">Local weather outlook</div>
                             </div>
                             <div class="stat-card">
-                                <div class="stat-number">24/7</div>
-                                <div class="stat-label">Support Available</div>
+                                <div class="stat-number">Daily</div>
+                                <div class="stat-label">Mandi price desk</div>
                             </div>
                         </div>
                     </div>
@@ -856,7 +956,7 @@
                             <i class="fas fa-phone"></i>
                             <div>
                                 <h4>Phone</h4>
-                                <p><a href="tel:1234567890">1234567890</a><br>Support: <a href="tel:1234567890">1234567890</a></p>
+                                <p><a href="tel:+918500097080">+91 85000 97080</a><br>WhatsApp: <a href="https://wa.me/918500097080" target="_blank" rel="noopener noreferrer">+91 85000 97080</a></p>
                             </div>
                         </div>
                         
@@ -1081,7 +1181,7 @@
             <i class="fas fa-circle-info" aria-hidden="true"></i>
             <p><strong>Rates are starting estimates.</strong> Fuel, operator and transport are confirmed before booking. No online payment is collected.</p>
         </div>
-        <a class="rental-help-link" href="https://wa.me/911234567890?text=Hello%20DAMGO%2C%20I%20have%20a%20question%20about%20machinery%20rental." target="_blank" rel="noopener noreferrer">
+        <a class="rental-help-link" href="https://wa.me/918500097080?text=Hello%20DAMGO%2C%20I%20have%20a%20question%20about%20machinery%20rental." target="_blank" rel="noopener noreferrer">
             <i class="fab fa-whatsapp" aria-hidden="true"></i> Ask about a machine
         </a>
     </div>
@@ -1104,7 +1204,7 @@
                     <li><i class="fas fa-check" aria-hidden="true"></i> Fuel and operator confirmed separately</li>
                 </ul>
                 <div class="rental-card-footer">
-                    <a class="rental-book-btn" href="https://wa.me/911234567890" data-rental-book="combine-harvester" aria-label="Book Combine Harvester">
+                    <a class="rental-book-btn" href="https://wa.me/918500097080" data-rental-book="combine-harvester" aria-label="Book Combine Harvester">
                         <span>Book Now</span>
                         <i class="fas fa-arrow-right" aria-hidden="true"></i>
                     </a>
@@ -1130,7 +1230,7 @@
                     <li><i class="fas fa-check" aria-hidden="true"></i> Power source confirmed before booking</li>
                 </ul>
                 <div class="rental-card-footer">
-                    <a class="rental-book-btn" href="https://wa.me/911234567890" data-rental-book="threshing-machine" aria-label="Book Threshing Machine">
+                    <a class="rental-book-btn" href="https://wa.me/918500097080" data-rental-book="threshing-machine" aria-label="Book Threshing Machine">
                         <span>Book Now</span>
                         <i class="fas fa-arrow-right" aria-hidden="true"></i>
                     </a>
@@ -1156,7 +1256,7 @@
                     <li><i class="fas fa-check" aria-hidden="true"></i> Tractor compatibility confirmed before booking</li>
                 </ul>
                 <div class="rental-card-footer">
-                    <a class="rental-book-btn" href="https://wa.me/911234567890" data-rental-book="precision-seed-drill" aria-label="Book Precision Seed Drill">
+                    <a class="rental-book-btn" href="https://wa.me/918500097080" data-rental-book="precision-seed-drill" aria-label="Book Precision Seed Drill">
                         <span>Book Now</span>
                         <i class="fas fa-arrow-right" aria-hidden="true"></i>
                     </a>
@@ -1173,7 +1273,7 @@
                 <h2 id="rentalNetworkTitle">Find a rental partner in your state</h2>
                 <p>Pick your state and machine to see the local desk, the districts it covers and the starting rate. The desk matches your request with an owner near your field.</p>
             </div>
-            <a class="rental-network-join" href="https://wa.me/911234567890?text=Hello%20DAMGO%2C%20I%20own%20a%20machine%20and%20would%20like%20to%20list%20it%20with%20your%20rental%20network.%20State%3A%20%0ADistrict%3A%20%0AMachine%3A%20%0ADaily%20rate%3A%20" target="_blank" rel="noopener noreferrer">
+            <a class="rental-network-join" href="https://wa.me/918500097080?text=Hello%20DAMGO%2C%20I%20own%20a%20machine%20and%20would%20like%20to%20list%20it%20with%20your%20rental%20network.%20State%3A%20%0ADistrict%3A%20%0AMachine%3A%20%0ADaily%20rate%3A%20" target="_blank" rel="noopener noreferrer">
                 <i class="fas fa-plus" aria-hidden="true"></i> List your machine
             </a>
         </div>
@@ -1392,7 +1492,7 @@
             <span class="video-modal-kicker" id="videoModalKicker">DAMGO Learning</span>
             <h2 id="videoModalTitle"></h2>
             <p id="videoModalDescription"></p>
-            <a class="video-modal-link" id="videoModalLink" href="#" target="_blank" rel="noopener noreferrer">
+            <a class="video-modal-link" id="videoModalLink" href="https://www.youtube.com/watch?v=hZjpUE29yes" target="_blank" rel="noopener noreferrer">
                 Watch on YouTube <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
             </a>
         </div>
