@@ -1022,3 +1022,33 @@ h1, h2, h3, h4, h5, h6 {
     animation: none !important;
   }
 }
+
+/* Local-account note in the auth modal */
+.form-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 10px 0 16px;
+  color: #6f7f72;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.form-note i {
+  color: #2f7d4f;
+  margin-top: 2px;
+}
+
+/* Keep scroll-to-result blocks clear of the fixed header */
+#profitResults,
+#advisoryResults,
+#resultsSection {
+  scroll-margin-top: calc(var(--header-height, 11rem) + 1rem);
+}
+
+/* Keep the fixed Help button from covering footer links on small screens */
+@media (max-width: 900px) {
+  .footer {
+    padding-bottom: 6.5rem;
+  }
+}

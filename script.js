@@ -95,7 +95,7 @@ email: account.email
 // State weather data
 const stateWeatherData = {
     'Andhra Pradesh': { latitude: 16.5062, longitude: 80.648, label: 'Andhra Pradesh' },
-    'Telangana': { latitude: 17.385, longitude: 78.4867, label: 'Telangana' },
+    'Telangana': { latitude: 17.385, longitude: 78.4867, label: 'Hyderabad' },
     'Maharashtra': { latitude: 19.076, longitude: 72.8777, label: 'Maharashtra' },
     'Punjab': { latitude: 30.7333, longitude: 76.7794, label: 'Punjab' },
     'Uttar Pradesh': { latitude: 26.8467, longitude: 80.9462, label: 'Uttar Pradesh' },
@@ -394,7 +394,7 @@ const cropDatabase = {
     cotton: {
         name: 'Cotton',
         image: '/crops/cotton.jpg',
-        description: 'Cotton is a long-duration cash crop that performs best on black or loamy soil with a warm, frost-free season.',
+        description: 'Cotton is a long-duration cash crop that performs best on black (clay-rich) or loamy soil with a warm, frost-free season.',
         why: 'Cotton needs a long warm season and deep soil, but it tolerates moderate dry spells.',
         season: 'Sow in Kharif (May–June)',
         harvestTime: 'Ready in 160–200 days',
@@ -1119,6 +1119,10 @@ async function getPlaceLabel(latitude, longitude) {
     }
 }
 
+function isInIndia(latitude, longitude) {
+    return latitude >= 6 && latitude <= 38 && longitude >= 68 && longitude <= 98;
+}
+
 async function getIpLocation() {
     const providers = [
         {
@@ -1137,6 +1141,8 @@ async function getIpLocation() {
             const latitude = Number(data?.latitude);
             const longitude = Number(data?.longitude);
             if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
+            // Weather must match the India-focused farm desk; ignore out-of-country IPs.
+            if (String(data.country_code || '').toUpperCase() !== 'IN') continue;
 
             return {
                 latitude,
@@ -1149,13 +1155,13 @@ async function getIpLocation() {
         }
     }
 
-    console.warn('Unable to detect network location from the available providers.');
+    console.warn('Unable to detect a network location in India.');
     return null;
 }
 
 async function detectVisitorLocation() {
     const coordinates = await getBrowserCoordinates();
-    if (coordinates) {
+    if (coordinates && isInIndia(coordinates.latitude, coordinates.longitude)) {
         const label = await getPlaceLabel(coordinates.latitude, coordinates.longitude);
         return {
             ...coordinates,
@@ -1164,15 +1170,15 @@ async function detectVisitorLocation() {
         };
     }
 
-    const ipLocation = await getIpLocation();
-    if (ipLocation) return ipLocation;
-
     const accountLocation = currentUser?.state ? stateWeatherData[currentUser.state] : null;
     if (accountLocation) {
         return { ...accountLocation, source: 'account' };
     }
 
-    return null;
+    const ipLocation = await getIpLocation();
+    if (ipLocation) return ipLocation;
+
+    return { ...stateWeatherData.Telangana, source: 'default' };
 }
 
 async function loadLiveWeather(location, requestId) {
