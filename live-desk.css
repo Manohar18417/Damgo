@@ -241,7 +241,7 @@
 .scheme-eligibility strong { color: #6f7f72; font-weight: 700; }
 /* Farmer help */
 .farm-help {
-    position: fixed; left: 20px; bottom: 20px; z-index: 1800;
+    position: fixed; right: 20px; left: auto; bottom: 20px; z-index: 1800;
     font-family: 'Inter', sans-serif; color: #1d3328;
 }
 .farm-help-toggle {
@@ -256,7 +256,7 @@
 .farm-help-toggle:focus-visible { outline: 3px solid rgba(201, 151, 61, 0.5); outline-offset: 3px; }
 .farm-help-toggle i { font-size: 1rem; color: #e9c77e; }
 .farm-help-panel {
-    position: absolute; left: 0; bottom: 60px; width: 326px;
+    position: absolute; right: 0; left: auto; bottom: 60px; width: 326px;
     padding: 15px; border: 1px solid #dfe5d8; border-radius: 16px;
     background: #fffdf8; box-shadow: 0 18px 45px rgba(20, 61, 43, 0.22);
     max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overflow-y: auto;
@@ -291,10 +291,12 @@
     background: #eaf4e7; color: #347049; font-size: 0.59rem; font-weight: 800;
 }
 .farm-help-hours { margin: 10px 1px 0; color: #879388; font-size: 0.62rem; line-height: 1.45; }
+/* Keep the help button clear of the floating store cart */
+body:has(#shopCartFab:not([hidden])) .farm-help { bottom: 5.25rem; }
 @media (max-width: 620px) {
-    .farm-help { left: 12px; bottom: 12px; }
+    .farm-help { right: 12px; left: auto; bottom: 12px; }
     .farm-help-toggle { min-height: 46px; padding: 0 14px 0 12px; }
-    .farm-help-panel { width: calc(100vw - 24px); max-width: 340px; bottom: 56px; }
+    .farm-help-panel { width: calc(100vw - 24px); max-width: 340px; right: 0; left: auto; bottom: 56px; }
 }
 @media (max-width: 900px) {
     .live-desk { padding: 20px; }
