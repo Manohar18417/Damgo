@@ -18,7 +18,34 @@ const I18N = {
         mandiLoading: "Loading today's prices…",
         source: 'Source',
         perQuintal: '₹ per quintal',
-        mandiNote: 'Modal price for one recent quote per crop. Rates vary by variety, grade and arrival.',
+        mandiNote: 'Median price for one recent quote per crop. Trend compares the same market across recent days where available; rates vary by variety, grade and arrival.',
+        districtLabel: 'District',
+        allDistricts: 'All districts',
+        searchCropLabel: 'Search crop',
+        searchCropPlaceholder: 'Search crop (paddy, chilli…)',
+        trendLabel: '3-day trend',
+        noMandiMatch: 'No quote matched this crop and district.',
+        noMandiMatchHint: 'Try another crop, or choose all districts.',
+        updating: 'Updating…',
+        spraying: 'Spraying',
+        irrigation: 'Irrigation',
+        sprayRain: 'Rain is likely in the next 48 hours — delay spraying until the crop dries.',
+        sprayWind: 'Winds are strong — avoid spraying; drift can waste the spray.',
+        sprayShowers: 'Showers are possible — choose the spray window carefully.',
+        sprayClear: 'Spray in the early morning when wind is low. Avoid the hot afternoon.',
+        irrigationRain: 'Rain is likely — hold irrigation and check soil moisture first.',
+        irrigationDry: 'No significant rain expected — irrigate early morning or evening.',
+        irrigationHeat: 'Heat is high — irrigate early morning or evening and mulch bare soil.',
+        irrigationCheck: 'Check soil moisture before irrigating; light rain is possible.',
+        schemesVerified: 'Official scheme links checked December 2026',
+        help: 'Help',
+        helpTitle: 'Need a hand?',
+        helpWhatsApp: 'WhatsApp DAMGO',
+        helpWhatsAppNote: 'Chat about crops, prices or machinery',
+        helpKcc: 'Kisan Call Centre',
+        tollFree: 'Toll-free',
+        helpHours: 'Kisan Call Centre: 6 am–10 pm, all days. Calls are free.',
+        close: 'Close',
         weatherKicker: 'Local weather',
         weatherTitle: '5-day field outlook',
         forecastSource: 'Forecast',
@@ -46,11 +73,6 @@ const I18N = {
         seasonRabi: 'Rabi',
         seasonKharif: 'Kharif',
         seasonZaid: 'Zaid',
-        adviceRain: 'Rain is likely — delay spraying and cover harvested produce.',
-        adviceHeat: 'Heat is high — irrigate early morning or evening and mulch bare soil.',
-        adviceWind: 'Strong wind — avoid spraying and protect young plants.',
-        adviceShowers: 'Showers are possible — keep the spray plan flexible.',
-        adviceClear: 'A good field window — check soil moisture before irrigating.',
         weatherClear: 'Clear',
         weatherPartly: 'Partly cloudy',
         weatherCloud: 'Cloudy',
@@ -70,7 +92,34 @@ const I18N = {
         mandiLoading: 'ఈరోజు ధరలు లోడ్ అవుతున్నాయి…',
         source: 'మూలం',
         perQuintal: 'క్వింటాలుకు ధర',
-        mandiNote: 'పంటకు ఒక ఇటీవలి ధర ఆధారంగా మోడల్ ధర. రకం, గ్రేడ్ మరియు రాకను బట్టి ధరలు మారుతాయి.',
+        mandiNote: 'పంటకు ఒక ఇటీవలి ధర ఆధారంగా మధ్యస్థ ధర. అందుబాటులో ఉన్నప్పుడు అదే మార్కెట్‌ను పోల్చి ధోరణి చూపుతుంది; రకం, గ్రేడ్, రాకను బట్టి ధరలు మారుతాయి.',
+        districtLabel: 'జిల్లా',
+        allDistricts: 'అన్ని జిల్లాలు',
+        searchCropLabel: 'పంటను వెతకండి',
+        searchCropPlaceholder: 'పంటను వెతకండి (వరి, మిరప…)',
+        trendLabel: '3-రోజుల ధోరణి',
+        noMandiMatch: 'ఈ పంట, జిల్లాకు ధర కనబడలేదు.',
+        noMandiMatchHint: 'మరో పంట పేరు లేదా అన్ని జిల్లాలు ఎంచుకోండి.',
+        updating: 'నవీకరణ అవుతోంది…',
+        spraying: 'పిచికారీ',
+        irrigation: 'నీటిపారుదల',
+        sprayRain: 'వచ్చే 48 గంటల్లో వర్షం పడే అవకాశం — పంట ఆరిన తర్వాత పిచికారీ చేయండి.',
+        sprayWind: 'గాలి వేగంగా ఉంది — పిచికారీ చేయవద్దు; మందు వృథా అవుతుంది.',
+        sprayShowers: 'జల్లులు పడవచ్చు — పిచికారీ సమయాన్ని జాగ్రత్తగా ఎంచుకోండి.',
+        sprayClear: 'ఉదయం గాలి తక్కువగా ఉన్నప్పుడు పిచికారీ చేయండి. మధ్యాహ్నం వేడి నుంచి దూరంగా ఉండండి.',
+        irrigationRain: 'వర్షం పడే అవకాశం — నీటిపారుదల ఆపి, ముందు నేల తేమను చూడండి.',
+        irrigationDry: 'గణనీయమైన వర్షం లేదు — ఉదయం లేదా సాయంత్రం నీరు పెట్టండి.',
+        irrigationHeat: 'ఎండ ఎక్కువ — ఉదయం/సాయంత్రం నీరు పెట్టి, నేలను మల్చ్ చేయండి.',
+        irrigationCheck: 'నీరు పెట్టే ముందు నేల తేమ చూడండి; తేలికపాటి వర్షం పడవచ్చు.',
+        schemesVerified: 'అధికారిక పథకం లింకులు డిసెంబర్ 2026లో తనిఖీ చేయబడ్డాయి',
+        help: 'సహాయం',
+        helpTitle: 'సహాయం కావాలా?',
+        helpWhatsApp: 'DAMGO వాట్సాప్',
+        helpWhatsAppNote: 'పంటలు, ధరలు, యంత్రాల గురించి చాట్ చేయండి',
+        helpKcc: 'కిసాన్ కాల్ సెంటర్',
+        tollFree: 'టోల్-ఫ్రీ',
+        helpHours: 'కిసాన్ కాల్ సెంటర్: ఉదయం 6 – రాత్రి 10, ప్రతి రోజు. కాల్లు ఉచితం.',
+        close: 'మూసివేయండి',
         weatherKicker: 'స్థానిక వాతావరణం',
         weatherTitle: '5 రోజుల పొలం వాతావరణ సూచన',
         forecastSource: 'వాతావరణ సూచన',
@@ -98,11 +147,6 @@ const I18N = {
         seasonRabi: 'రబీ',
         seasonKharif: 'ఖరీఫ్',
         seasonZaid: 'జైద్',
-        adviceRain: 'వర్షం పడే అవకాశం ఉంది — పిచికారీని వాయిదా వేయండి, కోసిన పంటను కవర్ చేయండి.',
-        adviceHeat: 'ఎండ ఎక్కువగా ఉంది — ఉదయం లేదా సాయంత్రం నీటిపారుదల చేయండి, నేలను మల్చ్ చేయండి.',
-        adviceWind: 'గాలి వేగంగా ఉంది — పిచికారీ చేయవద్దు, చిన్న మొక్కలను కాపాడండి.',
-        adviceShowers: 'జల్లులు పడవచ్చు — పిచికారీ ప్రణాళికను సర్దుబాటు చేయండి.',
-        adviceClear: 'పొలం పనులకు అనుకూలమైన రోజు — నేల తేమను చూసి నీరు పెట్టండి.',
         weatherClear: 'నిర్మలం',
         weatherPartly: 'పాక్షిక మేఘాలు',
         weatherCloud: 'మేఘావృతం',
@@ -122,7 +166,34 @@ const I18N = {
         mandiLoading: 'आज के भाव लोड हो रहे हैं…',
         source: 'स्रोत',
         perQuintal: 'प्रति क्विंटल भाव',
-        mandiNote: 'प्रति फसल एक हालिया भाव का मॉडल भाव। किस्म, ग्रेड और आवक के अनुसार भाव बदलते हैं।',
+        mandiNote: 'प्रति फसल एक हालिया भाव का माध्यिका भाव। जहां उपलब्ध हो, रुझान उसी मंडी की तुलना करता है; किस्म, ग्रेड और आवक से भाव बदलते हैं।',
+        districtLabel: 'जिला',
+        allDistricts: 'सभी जिले',
+        searchCropLabel: 'फसल खोजें',
+        searchCropPlaceholder: 'फसल खोजें (धान, मिर्च…)',
+        trendLabel: '3-दिन का रुझान',
+        noMandiMatch: 'इस फसल और जिले का भाव नहीं मिला।',
+        noMandiMatchHint: 'दूसरी फसल चुनें या सभी जिले दिखाएं।',
+        updating: 'अद्यतन हो रहा है…',
+        spraying: 'छिड़काव',
+        irrigation: 'सिंचाई',
+        sprayRain: 'अगले 48 घंटों में बारिश की संभावना — फसल सूखने तक छिड़काव टालें।',
+        sprayWind: 'तेज़ हवा — छिड़काव न करें; छिड़काव बर्बाद हो सकता है।',
+        sprayShowers: 'बौछारें पड़ सकती हैं — छिड़काव का समय सोच-समझकर चुनें।',
+        sprayClear: 'सुबह कम हवा में छिड़काव करें। दोपहर की गर्मी से बचें।',
+        irrigationRain: 'बारिश की संभावना — सिंचाई रोकें और पहले मिट्टी की नमी देखें।',
+        irrigationDry: 'खास बारिश नहीं — सुबह या शाम सिंचाई करें।',
+        irrigationHeat: 'तेज़ गर्मी — सुबह/शाम सिंचाई करें और खाली मिट्टी पर मल्च लगाएं।',
+        irrigationCheck: 'सिंचाई से पहले मिट्टी की नमी देखें; हल्की बारिश हो सकती है।',
+        schemesVerified: 'आधिकारिक योजना लिंक दिसंबर 2026 में जांचे गए',
+        help: 'मदद',
+        helpTitle: 'मदद चाहिए?',
+        helpWhatsApp: 'DAMGO व्हाट्सऐप',
+        helpWhatsAppNote: 'फसल, भाव या मशीन के बारे में चैट करें',
+        helpKcc: 'किसान कॉल सेंटर',
+        tollFree: 'टोल-फ्री',
+        helpHours: 'किसान कॉल सेंटर: सुबह 6 – रात 10, हर दिन। कॉल मुफ़्त।',
+        close: 'बंद करें',
         weatherKicker: 'स्थानीय मौसम',
         weatherTitle: '5 दिन का खेत मौसम पूर्वानुमान',
         forecastSource: 'पूर्वानुमान',
@@ -150,11 +221,6 @@ const I18N = {
         seasonRabi: 'रबी',
         seasonKharif: 'खरीफ',
         seasonZaid: 'जायद',
-        adviceRain: 'बारिश की संभावना है — छिड़काव टालें और कटी फसल को ढकें।',
-        adviceHeat: 'तेज़ गर्मी — सुबह या शाम को सिंचाई करें और खाली मिट्टी पर मल्च लगाएं।',
-        adviceWind: 'तेज़ हवा — छिड़काव न करें और छोटे पौधों को बचाएं।',
-        adviceShowers: 'बौछारें पड़ सकती हैं — छिड़काव की योजना लचीली रखें।',
-        adviceClear: 'खेत के काम के लिए अच्छा दिन — सिंचाई से पहले मिट्टी की नमी देखें।',
         weatherClear: 'साफ़',
         weatherPartly: 'आंशिक बादल',
         weatherCloud: 'बादल',
@@ -168,11 +234,19 @@ const I18N = {
 const CROPS = [
     { en: 'Paddy', te: 'వరి', hi: 'धान', test: /^paddy/i },
     { en: 'Cotton', te: 'పత్తి', hi: 'कपास', test: /^cotton/i },
-    { en: 'Maize', te: 'మొక్కజొన్న', hi: 'मक्का', test: /^maize/i },
-    { en: 'Red gram', te: 'కందులు', hi: 'अरहर', test: /^(red gram|arhar|tur)/i },
-    { en: 'Tomato', te: 'టమాటా', hi: 'टमाटर', test: /^tomato/i },
     { en: 'Chilli', te: 'మిరప', hi: 'मिर्च', test: /^(chilli|chili)/i },
-    { en: 'Groundnut', te: 'వేరుశనగ', hi: 'मूंगफली', test: /^groundnut/i }
+    { en: 'Turmeric', te: 'పసుపు', hi: 'हल्दी', test: /^turmeric/i },
+    { en: 'Groundnut', te: 'వేరుశనగ', hi: 'मूंगफली', test: /^groundnut/i },
+    { en: 'Red gram', te: 'కందులు', hi: 'अरहर', test: /^(red gram|arhar|tur)/i },
+    { en: 'Maize', te: 'మొక్కజొన్న', hi: 'मक्का', test: /^maize/i },
+    { en: 'Bengal gram', te: 'శనగ', hi: 'चना', test: /^(bengal gram|gram|chickpea)/i },
+    { en: 'Jowar', te: 'జొన్న', hi: 'ज्वार', test: /^(jowar|sorghum)/i },
+    { en: 'Sesame', te: 'నువ్వులు', hi: 'तिल', test: /^(sesame|gingelly)/i },
+    { en: 'Tomato', te: 'టమాటా', hi: 'टमाटर', test: /^tomato/i },
+    { en: 'Onion', te: 'ఉల్లిపాయ', hi: 'प्याज', test: /^onion(?!\s*green)/i },
+    { en: 'Banana', te: 'అరటి', hi: 'केला', test: /^banana/i },
+    { en: 'Mango', te: 'మామిడి', hi: 'आम', test: /^mango/i },
+    { en: 'Sweet lime', te: 'బత్తాయి', hi: 'मौसंबी', test: /^(sweet lime|mosambi)/i }
 ];
 
 const STATE_NAMES = {
@@ -266,7 +340,7 @@ const SCHEMES = [
             te: 'రైతులు, కౌలు రైతులు మరియు స్వయం సహాయక సంఘాలు',
             hi: 'किसान, बटाईदार किसान और स्वयं सहायता समूह'
         },
-        url: 'https://www.nabard.org/'
+        url: 'https://www.myscheme.gov.in/schemes/kcc'
     },
     {
         name: { en: 'Soil Health Card', te: 'నేల ఆరోగ్య కార్డు', hi: 'मृदा स्वास्थ्य कार्ड' },
@@ -287,12 +361,16 @@ const SCHEMES = [
 const state = {
     lang: 'en',
     mandiState: 'Telangana',
+    mandiDistrict: '',
+    mandiQuery: '',
     mandi: undefined,
     forecast: undefined
 };
 
 let initialized = false;
 let mandiRequestId = 0;
+let mandiAbort = null;
+let mandiOptionKey = '';
 let forecastRequestId = 0;
 
 function t(key) {
@@ -353,75 +431,235 @@ function cropFor(commodity) {
     return CROPS.find(function (crop) { return crop.test.test(String(commodity || '')); });
 }
 
+function baseCommodity(value) {
+    return String(value || '').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function normalize(value) {
+    return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function cropLabel(commodity) {
+    const crop = cropFor(commodity);
+    return crop ? (crop[state.lang] || crop.en) : baseCommodity(commodity);
+}
+
+function median(values) {
+    const sorted = values.filter(function (value) { return Number.isFinite(value); }).sort(function (a, b) { return a - b; });
+    if (!sorted.length) return null;
+    return sorted[Math.floor(sorted.length / 2)];
+}
+
+function shortDate(value) {
+    const parsed = new Date(value + 'T12:00:00');
+    if (Number.isNaN(parsed.getTime())) return value;
+    return new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short' }).format(parsed);
+}
+
+function isoDay(offset) {
+    const date = new Date();
+    date.setDate(date.getDate() - offset);
+    return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+}
+
+function representativeRows(rows) {
+    const groups = {};
+    rows.forEach(function (row) {
+        const key = normalize(baseCommodity(row.commodity));
+        if (!key) return;
+        if (!groups[key] || row.date > groups[key].date) {
+            groups[key] = { date: row.date, rows: [row] };
+        } else if (row.date === groups[key].date) {
+            groups[key].rows.push(row);
+        }
+    });
+    return Object.keys(groups).map(function (key) {
+        const group = groups[key];
+        const sorted = group.rows.slice().sort(function (a, b) { return a.modal - b.modal; });
+        return sorted[Math.floor(sorted.length / 2)];
+    });
+}
+
 function pickMandiRows(rows) {
+    const reps = representativeRows(rows);
     const picked = [];
     CROPS.forEach(function (crop) {
         if (picked.length >= 6) return;
-        const matches = rows.filter(function (row) { return crop.test.test(String(row.commodity || '')); });
-        if (!matches.length) return;
-        const sorted = matches.slice().sort(function (a, b) {
-            return (Number(a.modal_price) || 0) - (Number(b.modal_price) || 0);
-        });
-        const row = sorted[Math.floor(sorted.length / 2)];
+        const row = reps.find(function (item) { return crop.test.test(String(item.commodity || '')); });
         if (row) picked.push({ row: row, label: crop[state.lang] || crop.en });
     });
-    if (picked.length) return picked;
-    const seen = {};
-    rows.forEach(function (row) {
+    reps.forEach(function (row) {
         if (picked.length >= 6) return;
-        const key = String(row.commodity || '');
-        if (!key || seen[key]) return;
-        seen[key] = true;
-        picked.push({ row: row, label: String(row.commodity || '').replace(/\s*\([^)]*\)\s*/g, '') });
+        if (picked.some(function (item) { return item.row === row; })) return;
+        picked.push({ row: row, label: cropLabel(row.commodity) });
     });
     return picked;
+}
+
+function searchMandiRows(rows) {
+    const reps = representativeRows(rows);
+    const order = function (row) {
+        const index = CROPS.findIndex(function (crop) { return crop.test.test(String(row.commodity || '')); });
+        return index === -1 ? 99 : index;
+    };
+    return reps.slice().sort(function (a, b) {
+        return order(a) - order(b) || baseCommodity(a.commodity).localeCompare(baseCommodity(b.commodity));
+    }).slice(0, 8);
+}
+
+function trendFor(commodity, district, market) {
+    const target = normalize(baseCommodity(commodity));
+    if (!target || !state.mandi || !Array.isArray(state.mandi.rows)) return { values: [], dates: [] };
+    const byDate = {};
+    state.mandi.rows.forEach(function (row) {
+        if (normalize(baseCommodity(row.commodity)) !== target) return;
+        if (district && row.district !== district) return;
+        if (market && row.market !== market) return;
+        if (!byDate[row.date]) byDate[row.date] = [];
+        byDate[row.date].push(row.modal);
+    });
+    const dates = Object.keys(byDate).sort().slice(-3);
+    const values = dates.map(function (date) { return median(byDate[date]); }).filter(function (value) { return value != null; });
+    const change = values.length > 1 && values[0] > 0 ? ((values[values.length - 1] - values[0]) / values[0]) * 100 : null;
+    return { values: values, dates: dates, change: change };
+}
+
+function trendMarkup(trend) {
+    if (!trend || trend.values.length < 2 || trend.change == null) {
+        return '<span class="mandi-trend flat"><small>—</small></span>';
+    }
+    const values = trend.values;
+    const min = Math.min.apply(null, values);
+    const max = Math.max.apply(null, values);
+    const span = max - min || 1;
+    const points = values.map(function (value, index) {
+        const x = values.length === 1 ? 27 : (index / (values.length - 1)) * 50 + 2;
+        const y = 15 - ((value - min) / span) * 12;
+        return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    const tone = trend.change > 0.05 ? 'up' : trend.change < -0.05 ? 'down' : 'flat';
+    const color = tone === 'up' ? '#2f8a58' : tone === 'down' ? '#b3563d' : '#7d8b7f';
+    const percent = (trend.change > 0 ? '+' : trend.change < 0 ? '−' : '') + Math.abs(trend.change).toFixed(1) + '%';
+    const title = t('trendLabel') + ': ' + trend.dates.map(function (date, index) {
+        return shortDate(date) + ' ₹' + number(trend.values[index]);
+    }).join(' · ');
+    const last = points.split(' ').pop().split(',');
+    return '<span class="mandi-trend ' + tone + '" role="img" aria-label="' + escapeHtml(title + ', ' + percent) + '" title="' + escapeHtml(title) + '">' +
+        '<svg viewBox="0 0 54 17" aria-hidden="true"><polyline points="' + points + '" fill="none" stroke="' + color + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></polyline><circle cx="' + last[0] + '" cy="' + last[1] + '" r="1.8" fill="' + color + '"></circle></svg>' +
+        '<small>' + percent + '</small></span>';
+}
+
+function renderMandiFilters() {
+    const districtSelect = document.getElementById('mandiDistrict');
+    const cropInput = document.getElementById('mandiCropSearch');
+    const cropOptions = document.getElementById('mandiCropOptions');
+    if (!districtSelect || !cropInput || !cropOptions) return;
+    const rows = state.mandi && Array.isArray(state.mandi.rows) ? state.mandi.rows : [];
+    const districts = Array.from(new Set(rows.map(function (row) { return row.district; }).filter(Boolean))).sort();
+    if (state.mandiDistrict && districts.indexOf(state.mandiDistrict) === -1) state.mandiDistrict = '';
+    const key = state.lang + '|' + state.mandiState + '|' + rows.length + '|' + (state.mandi && state.mandi.fetchedAt ? state.mandi.fetchedAt.getTime() : 0);
+    if (key !== mandiOptionKey) {
+        districtSelect.innerHTML = '<option value="">' + escapeHtml(t('allDistricts')) + '</option>' + districts.map(function (district) {
+            return '<option value="' + escapeHtml(district) + '">' + escapeHtml(district) + '</option>';
+        }).join('');
+        const commodities = Array.from(new Set(rows.map(function (row) { return baseCommodity(row.commodity); }).filter(Boolean))).sort();
+        cropOptions.innerHTML = commodities.map(function (commodity) {
+            return '<option value="' + escapeHtml(commodity) + '"></option>';
+        }).join('');
+        mandiOptionKey = key;
+    }
+    districtSelect.value = state.mandiDistrict;
+    districtSelect.disabled = !districts.length;
+    cropInput.placeholder = t('searchCropPlaceholder');
+    if (document.activeElement !== cropInput) cropInput.value = state.mandiQuery;
 }
 
 function renderMandi() {
     const list = document.getElementById('mandiList');
     const dateBadge = document.getElementById('mandiDate');
+    const fetched = document.getElementById('mandiFetched');
     if (!list) return;
+    renderMandiFilters();
     if (dateBadge) {
         dateBadge.textContent = '—';
         dateBadge.removeAttribute('title');
     }
+    if (fetched) fetched.textContent = t('updating');
     if (state.mandi === undefined) {
         list.innerHTML = '<p class="live-loading">' + escapeHtml(t('mandiLoading')) + '</p>';
         return;
     }
     if (state.mandi === null) {
+        if (fetched) fetched.textContent = '—';
         list.innerHTML = '<p class="live-error">' + escapeHtml(t('mandiError')) + ' <a href="' + MANDI_PORTAL + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t('officialPortal')) + '</a></p>';
         return;
     }
     const rows = state.mandi.rows || [];
     if (!rows.length) {
+        if (fetched) fetched.textContent = '—';
         list.innerHTML = '<p class="live-error">' + escapeHtml(t('noMandi')) + ' <a href="' + MANDI_PORTAL + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(t('officialPortal')) + '</a></p>';
         return;
     }
-    if (dateBadge && state.mandi.date) {
-        const parsed = new Date(state.mandi.date + 'T12:00:00');
+    const query = normalize(state.mandiQuery);
+    const filtered = rows.filter(function (row) {
+        if (state.mandiDistrict && row.district !== state.mandiDistrict) return false;
+        if (query && normalize(row.commodity).indexOf(query) === -1) return false;
+        return true;
+    });
+    if (!filtered.length) {
+        list.innerHTML = '<div class="mandi-empty"><strong>' + escapeHtml(t('noMandiMatch')) + '</strong><p>' + escapeHtml(t('noMandiMatchHint')) + '</p></div>';
+        return;
+    }
+    const items = query || state.mandiDistrict ? searchMandiRows(filtered).map(function (row) {
+        return { row: row, label: cropLabel(row.commodity) };
+    }) : pickMandiRows(filtered);
+    const displayDate = items.reduce(function (latest, item) {
+        return item.row.date > latest ? item.row.date : latest;
+    }, '');
+    if (dateBadge && displayDate) {
+        const parsed = new Date(displayDate + 'T12:00:00');
         if (!Number.isNaN(parsed.getTime())) {
             dateBadge.textContent = new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short', year: 'numeric' }).format(parsed);
             dateBadge.title = dateBadge.textContent;
         } else {
-            dateBadge.textContent = state.mandi.date;
+            dateBadge.textContent = displayDate;
         }
     }
-    list.innerHTML = '<div class="mandi-head-row"><span>' + escapeHtml(t('crop')) + '</span><span>' + escapeHtml(t('modal')) + '</span><span>' + escapeHtml(t('range')) + '</span></div>' + pickMandiRows(rows).map(function (item) {
+    if (fetched && state.mandi.fetchedAt) {
+        fetched.textContent = t('updated') + ' ' + new Intl.DateTimeFormat(locale(), { hour: 'numeric', minute: '2-digit' }).format(state.mandi.fetchedAt);
+    }
+    list.innerHTML = '<div class="mandi-head-row"><span>' + escapeHtml(t('crop')) + '</span><span>' + escapeHtml(t('modal')) + '</span><span>' + escapeHtml(t('trendLabel')) + '</span></div>' + items.map(function (item) {
         const row = item.row;
-        const min = number(row.min_price);
-        const max = number(row.max_price);
+        const min = number(row.min);
+        const max = number(row.max);
         const range = min === max ? '₹' + min : '₹' + min + '–₹' + max;
+        const trend = trendFor(row.commodity, state.mandiDistrict, row.market);
+        const market = row.market || row.district || '';
         return '<div class="mandi-row">' +
-            '<div class="mandi-crop"><strong>' + escapeHtml(item.label) + '</strong><small>' + escapeHtml(row.market || row.district || '') + '</small></div>' +
-            '<div class="mandi-price">₹' + number(row.modal_price) + '<small>/qtl</small></div>' +
-            '<div class="mandi-range">' + range + '</div>' +
+            '<div class="mandi-crop"><strong>' + escapeHtml(item.label) + '</strong><small>' + escapeHtml(market) + ' · ' + escapeHtml(shortDate(row.date)) + '</small><span class="mandi-range">' + range + '</span></div>' +
+            '<div class="mandi-price">₹' + number(row.modal) + '<small>/qtl</small></div>' +
+            trendMarkup(trend) +
             '</div>';
     }).join('');
 }
 
+async function fetchMandiDay(date, signal) {
+    const params = new URLSearchParams({ state: state.mandiState, date: date, limit: '1000' });
+    const response = await fetch(MANDI_API + '?' + params.toString(), {
+        headers: { Accept: 'application/json' },
+        signal: signal
+    });
+    if (!response.ok) throw new Error('Mandi request failed: ' + response.status);
+    const payload = await response.json();
+    return Array.isArray(payload.data) ? payload.data : [];
+}
+
 async function loadMandi() {
     const requestId = ++mandiRequestId;
+    if (mandiAbort) mandiAbort.abort();
+    const controller = new AbortController();
+    mandiAbort = controller;
+    const timer = setTimeout(function () { controller.abort(); }, 15000);
     const refresh = document.getElementById('mandiRefresh');
     if (refresh) {
         refresh.disabled = true;
@@ -430,19 +668,36 @@ async function loadMandi() {
     state.mandi = undefined;
     renderMandi();
     try {
-        const params = new URLSearchParams({ state: state.mandiState, limit: '300' });
-        const response = await fetch(MANDI_API + '?' + params.toString(), { headers: { Accept: 'application/json' } });
-        if (!response.ok) throw new Error('Mandi request failed: ' + response.status);
-        const payload = await response.json();
+        const dates = [0, 1, 2].map(isoDay);
+        const results = await Promise.allSettled(dates.map(function (date) { return fetchMandiDay(date, controller.signal); }));
         if (requestId !== mandiRequestId) return;
-        const rows = Array.isArray(payload.data) ? payload.data : [];
-        const dates = rows.map(function (row) { return row.date; }).filter(Boolean).sort();
-        state.mandi = { rows: rows, date: dates.length ? dates[dates.length - 1] : '' };
+        const rows = [];
+        results.forEach(function (result) {
+            if (result.status === 'fulfilled') rows.push.apply(rows, result.value);
+        });
+        const clean = rows.map(function (row) {
+            return {
+                commodity: row.commodity,
+                district: row.district,
+                market: row.market,
+                date: row.date,
+                modal: Number(row.modal_price),
+                min: Number(row.min_price),
+                max: Number(row.max_price)
+            };
+        }).filter(function (row) {
+            return row.commodity && row.date && Number.isFinite(row.modal) && row.modal > 0;
+        });
+        if (!clean.length) throw new Error('No mandi rows returned');
+        const datesWithRows = clean.map(function (row) { return row.date; }).sort();
+        state.mandi = { rows: clean, date: datesWithRows[datesWithRows.length - 1], fetchedAt: new Date() };
     } catch (error) {
         if (requestId !== mandiRequestId) return;
         console.warn('Unable to load live mandi prices:', error);
         state.mandi = null;
     } finally {
+        clearTimeout(timer);
+        if (mandiAbort === controller) mandiAbort = null;
         if (requestId === mandiRequestId) {
             renderMandi();
             if (refresh) {
@@ -454,35 +709,42 @@ async function loadMandi() {
 }
 
 function buildAdvice(days) {
-    const rain = Math.max.apply(null, days.map(function (day) { return day.pop; }));
-    const heat = Math.max.apply(null, days.map(function (day) { return day.max; }));
-    const wind = Math.max.apply(null, days.map(function (day) { return day.wind; }));
-    if (rain >= 60) return t('adviceRain');
-    if (heat >= 38) return t('adviceHeat');
-    if (wind >= 30) return t('adviceWind');
-    if (rain >= 30) return t('adviceShowers');
-    return t('adviceClear');
+    const next = days.slice(0, 2);
+    const rain = Math.max.apply(null, next.map(function (day) { return day.pop; }));
+    const heat = Math.max.apply(null, next.map(function (day) { return day.max; }));
+    const wind = Math.max.apply(null, next.map(function (day) { return day.wind; }));
+    const spray = rain >= 60 ? t('sprayRain') : wind >= 30 ? t('sprayWind') : rain >= 30 ? t('sprayShowers') : t('sprayClear');
+    const irrigation = rain >= 60 ? t('irrigationRain') : heat >= 38 ? t('irrigationHeat') : rain >= 30 ? t('irrigationCheck') : t('irrigationDry');
+    return { spray: spray, irrigation: irrigation };
 }
 
 function renderForecast() {
     const list = document.getElementById('forecastList');
-    const advice = document.getElementById('weatherAdvice');
+    const spray = document.getElementById('sprayAdvice');
+    const irrigation = document.getElementById('irrigationAdvice');
     const place = document.getElementById('forecastPlace');
+    const updated = document.getElementById('forecastUpdated');
     if (!list) return;
     if (state.forecast === undefined) {
         list.innerHTML = '<li class="live-loading">' + escapeHtml(t('weatherLoading')) + '</li>';
-        if (advice) advice.textContent = t('weatherLoading');
+        if (spray) spray.textContent = t('weatherLoading');
+        if (irrigation) irrigation.textContent = t('weatherLoading');
+        if (updated) updated.textContent = t('updating');
         return;
     }
     if (state.forecast === null) {
         list.innerHTML = '<li class="live-error">' + escapeHtml(t('forecastError')) + '</li>';
-        if (advice) advice.textContent = t('forecastError');
+        if (spray) spray.textContent = t('forecastError');
+        if (irrigation) irrigation.textContent = t('forecastError');
+        if (updated) updated.textContent = '—';
         return;
     }
     const days = state.forecast.days || [];
     if (!days.length) {
         list.innerHTML = '<li class="live-error">' + escapeHtml(t('forecastError')) + '</li>';
-        if (advice) advice.textContent = t('forecastError');
+        if (spray) spray.textContent = t('forecastError');
+        if (irrigation) irrigation.textContent = t('forecastError');
+        if (updated) updated.textContent = '—';
         return;
     }
     if (place) place.textContent = shortPlace(state.forecast.place);
@@ -496,7 +758,12 @@ function renderForecast() {
             '<span class="forecast-rain" title="' + escapeHtml(t('rain')) + '"><i class="fas fa-droplet"></i> ' + Math.round(day.pop) + '%</span>' +
             '</li>';
     }).join('');
-    if (advice) advice.textContent = buildAdvice(days);
+    const advice = buildAdvice(days);
+    if (spray) spray.textContent = advice.spray;
+    if (irrigation) irrigation.textContent = advice.irrigation;
+    if (updated && state.forecast.updatedAt) {
+        updated.textContent = t('updated') + ' ' + new Intl.DateTimeFormat(locale(), { hour: 'numeric', minute: '2-digit' }).format(state.forecast.updatedAt);
+    }
 }
 
 async function loadForecast(location) {
@@ -528,7 +795,7 @@ async function loadForecast(location) {
             return day.time && Number.isFinite(day.max) && Number.isFinite(day.min);
         });
         if (!days.length) throw new Error('Weather response has no daily values');
-        state.forecast = { days: days, place: location.label || t('yourArea') };
+        state.forecast = { days: days, place: location.label || t('yourArea'), updatedAt: new Date() };
         renderForecast();
     } catch (error) {
         if (requestId !== forecastRequestId) return;
@@ -593,6 +860,14 @@ function applyLanguage() {
     root.querySelectorAll('[data-desk-i18n]').forEach(function (element) {
         element.textContent = t(element.getAttribute('data-desk-i18n'));
     });
+    root.querySelectorAll('[data-desk-i18n-placeholder]').forEach(function (element) {
+        element.placeholder = t(element.getAttribute('data-desk-i18n-placeholder'));
+    });
+    document.querySelectorAll('[data-help-i18n]').forEach(function (element) {
+        element.textContent = t(element.getAttribute('data-help-i18n'));
+    });
+    const helpClose = document.getElementById('farmHelpClose');
+    if (helpClose) helpClose.setAttribute('aria-label', t('close'));
     root.querySelectorAll('[data-desk-lang-btn]').forEach(function (button) {
         button.setAttribute('aria-pressed', String(button.getAttribute('data-desk-lang-btn') === state.lang));
     });
@@ -642,6 +917,46 @@ export function initializeLiveDesk() {
     }
     const refresh = document.getElementById('mandiRefresh');
     if (refresh) refresh.addEventListener('click', loadMandi);
+
+    const cropSearch = document.getElementById('mandiCropSearch');
+    if (cropSearch) {
+        cropSearch.addEventListener('input', function () {
+            state.mandiQuery = cropSearch.value;
+            renderMandi();
+        });
+    }
+    const districtSelect = document.getElementById('mandiDistrict');
+    if (districtSelect) {
+        districtSelect.addEventListener('change', function () {
+            state.mandiDistrict = districtSelect.value;
+            renderMandi();
+        });
+    }
+
+    const help = document.getElementById('farmHelp');
+    const helpToggle = document.getElementById('farmHelpToggle');
+    const helpPanel = document.getElementById('farmHelpPanel');
+    const helpClose = document.getElementById('farmHelpClose');
+    const setHelpOpen = function (open) {
+        if (!helpToggle || !helpPanel) return;
+        helpPanel.hidden = !open;
+        helpToggle.setAttribute('aria-expanded', String(open));
+        if (open) {
+            if (helpClose) helpClose.focus();
+        } else if (document.activeElement && helpPanel.contains(document.activeElement)) {
+            helpToggle.focus();
+        }
+    };
+    if (helpToggle) helpToggle.addEventListener('click', function () {
+        setHelpOpen(helpPanel ? helpPanel.hidden : false);
+    });
+    if (helpClose) helpClose.addEventListener('click', function () { setHelpOpen(false); });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && helpPanel && !helpPanel.hidden) setHelpOpen(false);
+    });
+    document.addEventListener('click', function (event) {
+        if (help && helpPanel && !helpPanel.hidden && !help.contains(event.target)) setHelpOpen(false);
+    });
 
     applyLanguage();
     loadMandi();

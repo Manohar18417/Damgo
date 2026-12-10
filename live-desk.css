@@ -98,9 +98,10 @@
 }
 .live-badge-soft { background: #f2f0e3; color: #756224; font-weight: 700; }
 .mandi-controls {
-    display: flex; gap: 8px; margin-bottom: 11px;
+    display: flex; gap: 8px; margin-bottom: 8px;
 }
-.mandi-controls select {
+.mandi-controls select,
+.mandi-search select {
     flex: 1; min-width: 0; padding: 8px 31px 8px 10px;
     border: 1px solid #cfdccb; border-radius: 9px; background: #fff;
     color: #284734; font: inherit; font-size: 0.84rem; font-weight: 600;
@@ -109,6 +110,23 @@
     background-position: calc(100% - 15px) 50%, calc(100% - 10px) 50%;
     background-size: 5px 5px, 5px 5px; background-repeat: no-repeat;
 }
+.mandi-search {
+    display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(116px, 0.9fr);
+    gap: 8px; margin-bottom: 11px;
+}
+.mandi-search-crop { position: relative; display: block; min-width: 0; }
+.mandi-search-crop > i {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    color: #819084; font-size: 0.72rem; pointer-events: none;
+}
+.mandi-search-crop input {
+    width: 100%; padding: 8px 10px 8px 29px;
+    border: 1px solid #cfdccb; border-radius: 9px; background: #fff;
+    color: #284734; font: inherit; font-size: 0.8rem; font-weight: 600;
+}
+.mandi-search-crop input::placeholder { color: #92a094; font-weight: 500; }
+.mandi-search-crop input:focus-visible,
+.mandi-search select:focus-visible { outline: 3px solid rgba(47, 125, 79, 0.35); outline-offset: 2px; }
 .live-refresh {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     padding: 8px 11px; border: 1px solid #cfdccb; border-radius: 9px;
@@ -122,7 +140,7 @@
 @keyframes liveSpin { to { transform: rotate(360deg); } }
 .mandi-list { min-height: 176px; }
 .mandi-head-row, .mandi-row {
-    display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(76px, 0.78fr) minmax(88px, 0.92fr);
+    display: grid; grid-template-columns: minmax(0, 1.35fr) 84px 82px;
     gap: 8px; align-items: center;
 }
 .mandi-head-row {
@@ -137,7 +155,14 @@
 .mandi-crop small { display: block; overflow: hidden; color: #819084; font-size: 0.68rem; line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
 .mandi-price { color: #174a32; font-size: 0.89rem; font-weight: 800; white-space: nowrap; }
 .mandi-price small { color: #7a8b7d; font-size: 0.62rem; font-weight: 600; }
-.mandi-range { color: #5c7062; font-size: 0.72rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mandi-range { display: block; margin-top: 1px; color: #6d7d71; font-size: 0.64rem; font-variant-numeric: tabular-nums; line-height: 1.35; }
+.mandi-trend { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 0; }
+.mandi-trend svg { display: block; width: 54px; height: 17px; overflow: visible; }
+.mandi-trend small { font-size: 0.64rem; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.mandi-trend.up small { color: #26764a; }
+.mandi-trend.down small { color: #a34a35; }
+.mandi-trend.flat small { color: #7d8b7f; }
+.mandi-trend-note { display: block; color: #8a978c; font-size: 0.6rem; font-weight: 600; }
 .live-loading, .live-error {
     margin: 0; padding: 18px 4px; color: #718173; font-size: 0.82rem; line-height: 1.55;
 }
@@ -174,6 +199,20 @@
 .weather-advice i { margin-top: 2px; color: #b08229; }
 .weather-advice strong { display: block; margin-bottom: 2px; font-size: 0.7rem; letter-spacing: 0.03em; text-transform: uppercase; }
 .weather-advice p { margin: 0; font-size: 0.76rem; line-height: 1.45; }
+.weather-actions { display: grid; gap: 7px; margin-top: 10px; }
+.weather-action {
+    display: flex; align-items: flex-start; gap: 9px;
+    padding: 9px 10px; border-radius: 10px; background: #f7f3e4; color: #5f5127;
+}
+.weather-action:nth-child(2) { background: #eff5ee; color: #315642; }
+.weather-action > i { margin-top: 2px; width: 13px; color: #b08229; text-align: center; }
+.weather-action:nth-child(2) > i { color: #3f7e5d; }
+.weather-action strong { display: block; margin-bottom: 2px; font-size: 0.68rem; letter-spacing: 0.03em; text-transform: uppercase; }
+.weather-action p { margin: 0; font-size: 0.74rem; line-height: 1.45; }
+.live-verified {
+    margin: 10px 0 0; color: #4d725a; font-size: 0.65rem; line-height: 1.4;
+}
+.live-verified i { color: #3b8a5c; margin-right: 3px; }
 .live-weather-source { margin: 7px 0 0; color: #8a978c; font-size: 0.64rem; line-height: 1.4; }
 .live-weather-source a { color: #517764; font-weight: 700; text-decoration: none; }
 .live-weather-source a:hover { text-decoration: underline; }
@@ -200,6 +239,63 @@
 .scheme-benefit { margin: 3px 0 2px; color: #496252; font-size: 0.74rem; line-height: 1.4; }
 .scheme-eligibility { margin: 0; color: #839084; font-size: 0.67rem; line-height: 1.4; }
 .scheme-eligibility strong { color: #6f7f72; font-weight: 700; }
+/* Farmer help */
+.farm-help {
+    position: fixed; left: 20px; bottom: 20px; z-index: 1800;
+    font-family: 'Inter', sans-serif; color: #1d3328;
+}
+.farm-help-toggle {
+    display: inline-flex; align-items: center; gap: 7px;
+    min-height: 48px; padding: 0 16px 0 13px;
+    border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px;
+    background: #174a32; color: #fff; cursor: pointer;
+    box-shadow: 0 10px 26px rgba(15, 53, 38, 0.28);
+    font: inherit; font-size: 0.83rem; font-weight: 800;
+}
+.farm-help-toggle:hover { background: #1f5a3d; }
+.farm-help-toggle:focus-visible { outline: 3px solid rgba(201, 151, 61, 0.5); outline-offset: 3px; }
+.farm-help-toggle i { font-size: 1rem; color: #e9c77e; }
+.farm-help-panel {
+    position: absolute; left: 0; bottom: 60px; width: 326px;
+    padding: 15px; border: 1px solid #dfe5d8; border-radius: 16px;
+    background: #fffdf8; box-shadow: 0 18px 45px rgba(20, 61, 43, 0.22);
+    max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px); overflow-y: auto;
+}
+.farm-help-panel[hidden] { display: none; }
+.farm-help-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.farm-help-head strong { color: #143d2b; font-size: 0.95rem; }
+.farm-help-close {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; border: 0; border-radius: 50%;
+    background: #f0f3ec; color: #4e6656; cursor: pointer;
+}
+.farm-help-close:hover { background: #e5ebdf; }
+.farm-help-option {
+    display: flex; align-items: center; gap: 10px; margin-top: 7px;
+    padding: 10px; border: 1px solid #e3e9dd; border-radius: 11px;
+    background: #fbfcf8; color: inherit; text-decoration: none;
+}
+.farm-help-option:hover { border-color: #b9cfb4; background: #f5f9f0; }
+.farm-help-icon {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px; flex: none; border-radius: 9px;
+    background: #e7f4ea; color: #258a52; font-size: 1.05rem;
+}
+.farm-help-icon-call { background: #f5eedb; color: #9b7328; }
+.farm-help-copy { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+.farm-help-copy strong { color: #173e2b; font-size: 0.79rem; line-height: 1.3; }
+.farm-help-copy small { color: #7b8a7e; font-size: 0.66rem; line-height: 1.35; }
+.farm-help-arrow { color: #94a196; font-size: 0.62rem; }
+.farm-help-tag {
+    flex: none; padding: 3px 6px; border-radius: 5px;
+    background: #eaf4e7; color: #347049; font-size: 0.59rem; font-weight: 800;
+}
+.farm-help-hours { margin: 10px 1px 0; color: #879388; font-size: 0.62rem; line-height: 1.45; }
+@media (max-width: 620px) {
+    .farm-help { left: 12px; bottom: 12px; }
+    .farm-help-toggle { min-height: 46px; padding: 0 14px 0 12px; }
+    .farm-help-panel { width: calc(100vw - 24px); max-width: 340px; bottom: 56px; }
+}
 @media (max-width: 900px) {
     .live-desk { padding: 20px; }
     .live-desk-grid { grid-template-columns: 1fr; }
@@ -214,10 +310,15 @@
     .live-desk h2 { font-size: 1.45rem; }
     .live-card-head { gap: 8px; }
     .live-badge { max-width: 42%; font-size: 0.66rem; }
-    .mandi-head-row, .mandi-row { grid-template-columns: minmax(0, 1.3fr) minmax(65px, 0.8fr) minmax(74px, 0.9fr); gap: 6px; }
+    .mandi-head-row, .mandi-row { grid-template-columns: minmax(0, 1.15fr) 78px 72px; gap: 6px; }
     .mandi-crop strong { font-size: 0.8rem; }
     .mandi-price { font-size: 0.82rem; }
-    .mandi-range { font-size: 0.67rem; }
+    .mandi-range { font-size: 0.63rem; }
+    .mandi-trend svg { width: 46px; }
+    .mandi-trend small { font-size: 0.6rem; }
     .forecast-list li { grid-template-columns: 38px 24px minmax(65px, 1fr) auto; gap: 4px; }
     .live-source { flex-direction: column; gap: 4px; }
+}
+@media (max-width: 420px) {
+    .mandi-search { grid-template-columns: 1fr; }
 }

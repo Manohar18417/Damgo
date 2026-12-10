@@ -140,14 +140,25 @@
                                     <span data-desk-i18n="refresh">Refresh</span>
                                 </button>
                             </div>
+                            <div class="mandi-search">
+                                <label class="mandi-search-crop" for="mandiCropSearch">
+                                    <span class="sr-only" data-desk-i18n="searchCropLabel">Search crop</span>
+                                    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                                    <input id="mandiCropSearch" type="search" list="mandiCropOptions" autocomplete="off" placeholder="Search crop (paddy, chilli…)" data-desk-i18n-placeholder="searchCropPlaceholder">
+                                </label>
+                                <label class="sr-only" for="mandiDistrict" data-desk-i18n="districtLabel">District</label>
+                                <select id="mandiDistrict"></select>
+                                <datalist id="mandiCropOptions"></datalist>
+                            </div>
                             <div class="mandi-list" id="mandiList" aria-live="polite">
                                 <p class="live-loading" data-desk-i18n="mandiLoading">Loading today's prices…</p>
                             </div>
                             <div class="live-source">
                                 <span><i class="fas fa-database" aria-hidden="true"></i> <span data-desk-i18n="source">Source</span>: <a href="https://www.data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi" target="_blank" rel="noopener noreferrer">Agmarknet / data.gov.in</a></span>
+                                <span id="mandiFetched" data-desk-i18n="updating">Updating…</span>
                                 <span data-desk-i18n="perQuintal">₹ per quintal</span>
                             </div>
-                            <p class="live-note" data-desk-i18n="mandiNote">Modal price for one recent quote per crop. Rates vary by variety, grade and arrival.</p>
+                            <p class="live-note" data-desk-i18n="mandiNote">Median price for one recent quote per crop. Trend compares daily median modal prices; rates vary by variety, grade and arrival.</p>
                         </article>
 
                         <article class="live-card live-card-weather">
@@ -161,14 +172,23 @@
                             <ul class="forecast-list" id="forecastList" aria-live="polite">
                                 <li class="live-loading" data-desk-i18n="weatherLoading">Loading the forecast…</li>
                             </ul>
-                            <div class="weather-advice">
-                                <i class="fas fa-lightbulb" aria-hidden="true"></i>
-                                <div>
-                                    <strong data-desk-i18n="fieldAdvice">Field advice</strong>
-                                    <p id="weatherAdvice" data-desk-i18n="weatherLoading">Loading the forecast…</p>
+                            <div class="weather-actions">
+                                <div class="weather-action">
+                                    <i class="fas fa-spray-can" aria-hidden="true"></i>
+                                    <div>
+                                        <strong data-desk-i18n="spraying">Spraying</strong>
+                                        <p id="sprayAdvice" data-desk-i18n="weatherLoading">Loading the forecast…</p>
+                                    </div>
+                                </div>
+                                <div class="weather-action">
+                                    <i class="fas fa-droplet" aria-hidden="true"></i>
+                                    <div>
+                                        <strong data-desk-i18n="irrigation">Irrigation</strong>
+                                        <p id="irrigationAdvice" data-desk-i18n="weatherLoading">Loading the forecast…</p>
+                                    </div>
                                 </div>
                             </div>
-                            <p class="live-weather-source"><i class="fas fa-satellite-dish" aria-hidden="true"></i> <span data-desk-i18n="forecastSource">Forecast</span>: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></p>
+                            <p class="live-weather-source"><i class="fas fa-satellite-dish" aria-hidden="true"></i> <span data-desk-i18n="forecastSource">Forecast</span>: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · <span id="forecastUpdated" data-desk-i18n="updating">Updating…</span></p>
                         </article>
 
                         <article class="live-card live-card-calendar">
@@ -199,6 +219,7 @@
                                 <span class="live-badge live-badge-soft"><i class="fas fa-shield-halved" aria-hidden="true"></i></span>
                             </div>
                             <div class="scheme-list" id="schemesList"></div>
+                            <p class="live-verified"><i class="fas fa-circle-check" aria-hidden="true"></i> <span data-desk-i18n="schemesVerified">Official scheme links checked December 2026</span></p>
                             <p class="live-note" data-desk-i18n="schemesNote">Eligibility can change. Confirm details and closing dates on the official portal before applying.</p>
                         </article>
                     </div>
@@ -1508,6 +1529,39 @@
 <dialog class="cart-dialog" id="cartDialog" aria-labelledby="cartDialogTitle">
     <div class="cart-dialog-inner" id="cartDialogContent"></div>
 </dialog>
+
+<!-- Farmer help: WhatsApp and Kisan Call Centre -->
+<div class="farm-help" id="farmHelp">
+    <button class="farm-help-toggle" id="farmHelpToggle" type="button" aria-expanded="false" aria-controls="farmHelpPanel">
+        <i class="fas fa-headset" aria-hidden="true"></i>
+        <span data-help-i18n="help">Help</span>
+    </button>
+    <div class="farm-help-panel" id="farmHelpPanel" role="dialog" aria-labelledby="farmHelpTitle" hidden>
+        <div class="farm-help-head">
+            <strong id="farmHelpTitle" data-help-i18n="helpTitle">Need a hand?</strong>
+            <button class="farm-help-close" id="farmHelpClose" type="button" aria-label="Close help">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+        <a class="farm-help-option farm-help-whatsapp" href="https://wa.me/918500097080?text=Hello%20DAMGO%2C%20I%20need%20help%20with%20my%20farm." target="_blank" rel="noopener noreferrer">
+            <span class="farm-help-icon"><i class="fab fa-whatsapp" aria-hidden="true"></i></span>
+            <span class="farm-help-copy">
+                <strong data-help-i18n="helpWhatsApp">WhatsApp DAMGO</strong>
+                <small data-help-i18n="helpWhatsAppNote">Chat about crops, prices or machinery</small>
+            </span>
+            <i class="fas fa-arrow-up-right-from-square farm-help-arrow" aria-hidden="true"></i>
+        </a>
+        <a class="farm-help-option" href="tel:18001801551">
+            <span class="farm-help-icon farm-help-icon-call"><i class="fas fa-phone" aria-hidden="true"></i></span>
+            <span class="farm-help-copy">
+                <strong data-help-i18n="helpKcc">Kisan Call Centre</strong>
+                <small>1800-180-1551</small>
+            </span>
+            <span class="farm-help-tag" data-help-i18n="tollFree">Toll-free</span>
+        </a>
+        <p class="farm-help-hours" data-help-i18n="helpHours">Kisan Call Centre: 6 am–10 pm, all days. Calls are free.</p>
+    </div>
+</div>
 
 <button class="shop-cart-fab" id="shopCartFab" type="button" data-cart-open hidden aria-label="View cart">
     <span class="shop-fab-left"><i class="fas fa-shopping-bag" aria-hidden="true"></i> <span id="shopFabCount">0</span><span class="shop-fab-label"> items</span></span>
