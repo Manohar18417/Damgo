@@ -25,6 +25,19 @@ const RENTAL_MACHINES = {
     }
 };
 
+// The booking form accepts every state and union territory, even where a
+// state desk is not live yet. The network below is the launch coverage.
+const RENTAL_INDIAN_STATES = [
+    'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh',
+    'Goa', 'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka',
+    'Kerala', 'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram',
+    'Nagaland', 'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu',
+    'Telangana', 'Tripura', 'Uttar Pradesh', 'Uttarakhand', 'West Bengal',
+    'Andaman and Nicobar Islands', 'Chandigarh',
+    'Dadra and Nagar Haveli and Daman and Diu', 'Delhi', 'Jammu and Kashmir',
+    'Ladakh', 'Lakshadweep', 'Puducherry'
+];
+
 // State desks group independent local owners. The desk is a coordination point,
 // not a company storefront, so no personal seller details are published here.
 const RENTAL_STATE_DESKS = [
@@ -319,9 +332,7 @@ function initialDraft(statePrefill) {
     const account = readSavedAccount();
     const savedState = account && account.state ? String(account.state) : '';
     const preferredState = statePrefill || savedState;
-    const state = RENTAL_STATE_DESKS.some(function (desk) {
-        return desk.state === preferredState;
-    }) ? preferredState : '';
+    const state = RENTAL_INDIAN_STATES.indexOf(preferredState) !== -1 ? preferredState : '';
 
     return {
         date: todayValue(),
@@ -339,9 +350,9 @@ function initialDraft(statePrefill) {
 }
 
 function rentalStateOptions(selected) {
-    return RENTAL_STATE_DESKS.map(function (desk) {
-        return '<option value="' + escapeHtml(desk.state) + '"' + (desk.state === selected ? ' selected' : '') + '>' +
-            escapeHtml(desk.state) + '</option>';
+    return RENTAL_INDIAN_STATES.map(function (state) {
+        return '<option value="' + escapeHtml(state) + '"' + (state === selected ? ' selected' : '') + '>' +
+            escapeHtml(state) + '</option>';
     }).join('');
 }
 
@@ -494,7 +505,7 @@ function handleRentalSubmit(event) {
     phoneField.value = phone;
 
     const state = stateField.value;
-    if (!RENTAL_STATE_DESKS.some(function (desk) { return desk.state === state; })) {
+    if (RENTAL_INDIAN_STATES.indexOf(state) === -1) {
         rentalError('Please select your state.', stateField);
         return;
     }
