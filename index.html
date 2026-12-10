@@ -1166,6 +1166,50 @@
         </article>
     </div>
 
+    <section class="rental-network" aria-labelledby="rentalNetworkTitle">
+        <div class="rental-network-heading">
+            <div class="rental-network-heading-copy">
+                <span class="rental-eyebrow"><i class="fas fa-map-location-dot" aria-hidden="true"></i> State-wise network</span>
+                <h2 id="rentalNetworkTitle">Find a rental partner in your state</h2>
+                <p>Pick your state and machine to see the local desk, the districts it covers and the starting rate. The desk matches your request with an owner near your field.</p>
+            </div>
+            <a class="rental-network-join" href="https://wa.me/911234567890?text=Hello%20DAMGO%2C%20I%20own%20a%20machine%20and%20would%20like%20to%20list%20it%20with%20your%20rental%20network.%20State%3A%20%0ADistrict%3A%20%0AMachine%3A%20%0ADaily%20rate%3A%20" target="_blank" rel="noopener noreferrer">
+                <i class="fas fa-plus" aria-hidden="true"></i> List your machine
+            </a>
+        </div>
+
+        <div class="rental-network-toolbar">
+            <div class="rental-network-field">
+                <label for="rentalStateFilter">Your state</label>
+                <select id="rentalStateFilter">
+                    <option value="">All states</option>
+                </select>
+            </div>
+            <div class="rental-network-field">
+                <label for="rentalCategoryFilter">Machine needed</label>
+                <select id="rentalCategoryFilter">
+                    <option value="">All machines</option>
+                    <option value="Harvesting">Harvesting</option>
+                    <option value="Post-harvest">Post-harvest</option>
+                    <option value="Sowing">Sowing</option>
+                </select>
+            </div>
+            <p class="rental-network-count" id="rentalPartnerCount" aria-live="polite">10 state desks across India</p>
+        </div>
+
+        <div class="rental-partner-grid" id="rentalPartnerGrid"></div>
+
+        <div class="rental-network-footer">
+            <div class="rental-network-help">
+                <i class="fas fa-circle-info" aria-hidden="true"></i>
+                <p><strong>Can't see your district?</strong> Send us the location anyway. We will check nearby owners and transport options manually.</p>
+            </div>
+            <button type="button" class="rental-network-btn" data-rental-match>
+                <i class="fas fa-headset" aria-hidden="true"></i> Request a partner match
+            </button>
+        </div>
+    </section>
+
     <section class="rental-how" aria-labelledby="rentalHowTitle">
         <div class="rental-how-heading">
             <span class="rental-eyebrow">Simple process</span>
@@ -1174,13 +1218,13 @@
         <div class="rental-steps">
             <div class="rental-step">
                 <span class="rental-step-number">1</span>
-                <h3>Choose your machine</h3>
-                <p>Compare the machines and starting rates above.</p>
+                <h3>Pick your state and machine</h3>
+                <p>Use the state desk above, or compare the three machine cards.</p>
             </div>
             <div class="rental-step">
                 <span class="rental-step-number">2</span>
                 <h3>Send your field details</h3>
-                <p>Your date, location and land size help us check availability.</p>
+                <p>Your date, village, district and land size help us check availability.</p>
             </div>
             <div class="rental-step">
                 <span class="rental-step-number">3</span>

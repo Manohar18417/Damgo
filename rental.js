@@ -4,23 +4,91 @@ const RENTAL_MAX_DAYS = 30;
 const RENTAL_MACHINES = {
     'combine-harvester': {
         name: 'Combine Harvester',
+        short: 'harvester',
         category: 'Harvesting',
         price: 2000,
         image: '/machinery/combine-harvester.jpg'
     },
     'threshing-machine': {
         name: 'Threshing Machine',
+        short: 'thresher',
         category: 'Post-harvest',
         price: 800,
         image: '/machinery/threshing-machine.jpg'
     },
     'precision-seed-drill': {
         name: 'Precision Seed Drill',
+        short: 'seed drill',
         category: 'Sowing',
         price: 600,
         image: '/machinery/seed-drill.jpg'
     }
 };
+
+// State desks group independent local owners. The desk is a coordination point,
+// not a company storefront, so no personal seller details are published here.
+const RENTAL_STATE_DESKS = [
+    {
+        id: 'telangana',
+        state: 'Telangana',
+        districts: 'Hyderabad, Medchal-Malkajgiri, Rangareddy, Nalgonda',
+        machines: ['combine-harvester', 'threshing-machine', 'precision-seed-drill']
+    },
+    {
+        id: 'andhra-pradesh',
+        state: 'Andhra Pradesh',
+        districts: 'Guntur, Krishna, Kurnool, East Godavari',
+        machines: ['combine-harvester', 'threshing-machine']
+    },
+    {
+        id: 'karnataka',
+        state: 'Karnataka',
+        districts: 'Bengaluru Rural, Mysuru, Raichur, Belagavi',
+        machines: ['combine-harvester', 'precision-seed-drill']
+    },
+    {
+        id: 'maharashtra',
+        state: 'Maharashtra',
+        districts: 'Pune, Nashik, Nagpur, Kolhapur',
+        machines: ['threshing-machine', 'precision-seed-drill']
+    },
+    {
+        id: 'tamil-nadu',
+        state: 'Tamil Nadu',
+        districts: 'Coimbatore, Erode, Salem, Thanjavur',
+        machines: ['combine-harvester', 'threshing-machine']
+    },
+    {
+        id: 'madhya-pradesh',
+        state: 'Madhya Pradesh',
+        districts: 'Bhopal, Indore, Ujjain, Hoshangabad',
+        machines: ['combine-harvester', 'precision-seed-drill']
+    },
+    {
+        id: 'gujarat',
+        state: 'Gujarat',
+        districts: 'Ahmedabad, Rajkot, Vadodara, Junagadh',
+        machines: ['threshing-machine', 'precision-seed-drill']
+    },
+    {
+        id: 'punjab',
+        state: 'Punjab',
+        districts: 'Ludhiana, Patiala, Bathinda, Sangrur',
+        machines: ['combine-harvester', 'precision-seed-drill']
+    },
+    {
+        id: 'uttar-pradesh',
+        state: 'Uttar Pradesh',
+        districts: 'Lucknow, Kanpur, Meerut, Varanasi',
+        machines: ['combine-harvester', 'precision-seed-drill']
+    },
+    {
+        id: 'rajasthan',
+        state: 'Rajasthan',
+        districts: 'Jaipur, Kota, Udaipur, Alwar',
+        machines: ['precision-seed-drill', 'threshing-machine']
+    }
+];
 
 let rentalInitialized = false;
 let rentalNotify = null;
@@ -41,12 +109,32 @@ export function initializeMachineryRental(showNotification) {
 }
 
 function bindRentalEvents(section, dialog) {
+    setupRentalNetwork(section);
+
     section.addEventListener('click', function (event) {
         if (!(event.target instanceof Element)) return;
+
         const trigger = event.target.closest('[data-rental-book]');
-        if (!trigger) return;
-        event.preventDefault();
-        openRentalDialog(trigger.getAttribute('data-rental-book'), trigger);
+        if (trigger) {
+            event.preventDefault();
+            openRentalDialog(trigger.getAttribute('data-rental-book'), trigger);
+            return;
+        }
+
+        const partnerTrigger = event.target.closest('[data-partner-desk]');
+        if (partnerTrigger) {
+            event.preventDefault();
+            const desk = RENTAL_STATE_DESKS.find(function (item) {
+                return item.id === partnerTrigger.getAttribute('data-partner-desk');
+            });
+            if (desk) openRentalDialog(desk.machines[0], partnerTrigger, desk.state);
+            return;
+        }
+
+        if (event.target.closest('[data-rental-match]')) {
+            event.preventDefault();
+            openRentalMatch();
+        }
     });
 
     dialog.addEventListener('click', function (event) {
@@ -87,7 +175,119 @@ function bindRentalEvents(section, dialog) {
     });
 }
 
-function openRentalDialog(machineId, trigger) {
+function setupRentalNetwork(section) {
+    const stateFilter = document.getElementById('rentalStateFilter');
+    const categoryFilter = document.getElementById('rentalCategoryFilter');
+    const grid = document.getElementById('rentalPartnerGrid');
+    if (!stateFilter || !categoryFilter || !grid) return;
+
+    stateFilter.insertAdjacentHTML('beforeend', RENTAL_STATE_DESKS.map(function (desk) {
+        return '<option value="' + escapeHtml(desk.id) + '">' + escapeHtml(desk.state) + '</option>';
+    }).join(''));
+
+    stateFilter.addEventListener('change', renderRentalNetwork);
+    categoryFilter.addEventListener('change', renderRentalNetwork);
+    renderRentalNetwork();
+}
+
+function renderRentalNetwork() {
+    const grid = document.getElementById('rentalPartnerGrid');
+    const stateFilter = document.getElementById('rentalStateFilter');
+    const categoryFilter = document.getElementById('rentalCategoryFilter');
+    const countLabel = document.getElementById('rentalPartnerCount');
+    if (!grid || !stateFilter || !categoryFilter) return;
+
+    const stateId = stateFilter.value;
+    const category = categoryFilter.value;
+    const desks = RENTAL_STATE_DESKS.filter(function (desk) {
+        if (stateId && desk.id !== stateId) return false;
+        if (!category) return true;
+        return desk.machines.some(function (machineId) {
+            return RENTAL_MACHINES[machineId].category === category;
+        });
+    });
+
+    if (countLabel) {
+        countLabel.textContent = desks.length === 0
+            ? 'No state desks found'
+            : desks.length + (desks.length === 1 ? ' state desk' : ' state desks') +
+                (stateId || category ? ' found' : ' across India');
+    }
+
+    if (!desks.length) {
+        grid.innerHTML = '<div class="rental-partner-empty">' +
+            '<i class="fas fa-magnifying-glass" aria-hidden="true"></i>' +
+            '<h3>No desk matches this combination yet</h3>' +
+            '<p>Our network may still have an owner nearby. Send us your district and machine, and we will check manually.</p>' +
+            '<button type="button" class="rental-network-btn" data-rental-match>Request a partner match</button>' +
+        '</div>';
+        return;
+    }
+
+    grid.innerHTML = desks.map(rentalPartnerCard).join('');
+}
+
+function rentalPartnerCard(desk) {
+    const machines = desk.machines.map(function (machineId) {
+        return RENTAL_MACHINES[machineId];
+    });
+    const featured = machines[0];
+    const startingPrice = featured.price;
+    const machineNames = machines.map(function (machine) {
+        return machine.name;
+    }).join(' &middot; ');
+
+    return '<article class="rental-partner-card">' +
+        '<div class="rental-partner-top">' +
+            '<span class="rental-partner-state"><i class="fas fa-location-dot" aria-hidden="true"></i> ' + escapeHtml(desk.state) + '</span>' +
+            '<span class="rental-partner-status"><span class="rental-partner-dot" aria-hidden="true"></span> Accepting requests</span>' +
+        '</div>' +
+        '<h3>' + escapeHtml(desk.state) + ' rental desk</h3>' +
+        '<p class="rental-partner-owner">Local machinery owners coordinated by DAMGO</p>' +
+        '<ul class="rental-partner-facts">' +
+            '<li><i class="fas fa-map" aria-hidden="true"></i><span><strong>Covers</strong> ' + escapeHtml(desk.districts) + '</span></li>' +
+            '<li><i class="fas fa-tractor" aria-hidden="true"></i><span><strong>Machines</strong> ' + machineNames + '</span></li>' +
+            '<li><i class="fas fa-route" aria-hidden="true"></i><span><strong>Next step</strong> We match your request to a local owner</span></li>' +
+        '</ul>' +
+        '<div class="rental-partner-footer">' +
+            '<p class="rental-partner-from">From <strong>' + money(startingPrice) + '</strong><small> / day</small></p>' +
+            '<button type="button" class="rental-partner-book" data-partner-desk="' + escapeHtml(desk.id) + '">' +
+                'Request ' + escapeHtml(featured.short) + ' <i class="fas fa-arrow-right" aria-hidden="true"></i>' +
+            '</button>' +
+        '</div>' +
+    '</article>';
+}
+
+function openRentalMatch() {
+    const stateFilter = document.getElementById('rentalStateFilter');
+    const categoryFilter = document.getElementById('rentalCategoryFilter');
+    const desk = stateFilter && stateFilter.value ? RENTAL_STATE_DESKS.find(function (item) {
+        return item.id === stateFilter.value;
+    }) : null;
+    const category = categoryFilter && categoryFilter.value ? categoryFilter.value : 'Any machine';
+
+    const lines = [
+        'Hello DAMGO, I need help finding a machinery rental partner.',
+        '',
+        'State: ' + (desk ? desk.state : 'Not selected'),
+        'Machine needed: ' + category,
+        'District: ',
+        'Land size: ',
+        'Preferred start date: ',
+        '',
+        'Please check nearby owners, transport and the final rate for my field.'
+    ];
+
+    const link = document.createElement('a');
+    link.href = 'https://wa.me/' + RENTAL_WHATSAPP + '?text=' + encodeURIComponent(lines.join(String.fromCharCode(10)));
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+}
+
+function openRentalDialog(machineId, trigger, statePrefill) {
     const machine = RENTAL_MACHINES[machineId];
     const dialog = document.getElementById('rentalDialog');
     if (!machine || !dialog) return;
@@ -95,7 +295,7 @@ function openRentalDialog(machineId, trigger) {
     activeRentalId = machineId;
     pendingRental = null;
     lastRentalTrigger = trigger || null;
-    renderRentalForm(machine, initialDraft());
+    renderRentalForm(machine, initialDraft(statePrefill));
 
     if (!dialog.open) dialog.showModal();
     document.body.classList.add('rental-dialog-open');
@@ -115,13 +315,20 @@ function closeRentalDialog() {
     }
 }
 
-function initialDraft() {
+function initialDraft(statePrefill) {
     const account = readSavedAccount();
+    const savedState = account && account.state ? String(account.state) : '';
+    const preferredState = statePrefill || savedState;
+    const state = RENTAL_STATE_DESKS.some(function (desk) {
+        return desk.state === preferredState;
+    }) ? preferredState : '';
+
     return {
         date: todayValue(),
         days: 1,
         name: account && account.name ? String(account.name) : '',
         phone: account && account.phone ? normalizePhone(account.phone) : '',
+        state: state,
         village: '',
         district: account && account.district ? String(account.district) : '',
         acres: account && account.acres ? String(account.acres) : '',
@@ -129,6 +336,13 @@ function initialDraft() {
         transport: false,
         notes: ''
     };
+}
+
+function rentalStateOptions(selected) {
+    return RENTAL_STATE_DESKS.map(function (desk) {
+        return '<option value="' + escapeHtml(desk.state) + '"' + (desk.state === selected ? ' selected' : '') + '>' +
+            escapeHtml(desk.state) + '</option>';
+    }).join('');
 }
 
 function renderRentalForm(machine, draft) {
@@ -172,12 +386,19 @@ function renderRentalForm(machine, draft) {
                     '<input id="rentalPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" value="' + escapeHtml(draft && draft.phone ? draft.phone : '') + '" placeholder="10-digit mobile number" required>' +
                 '</div>' +
                 '<div class="rental-field">' +
-                    '<label for="rentalVillage">Village / town</label>' +
-                    '<input id="rentalVillage" name="village" type="text" autocomplete="address-level2" maxlength="80" value="' + escapeHtml(draft && draft.village ? draft.village : '') + '" placeholder="Where is the field?" required>' +
+                    '<label for="rentalState">State</label>' +
+                    '<select id="rentalState" name="state" autocomplete="address-level1" required>' +
+                        '<option value="">Select your state</option>' +
+                        rentalStateOptions(draft && draft.state ? draft.state : '') +
+                    '</select>' +
                 '</div>' +
                 '<div class="rental-field">' +
                     '<label for="rentalDistrict">District</label>' +
-                    '<input id="rentalDistrict" name="district" type="text" autocomplete="address-level1" maxlength="80" value="' + escapeHtml(draft && draft.district ? draft.district : '') + '" placeholder="District" required>' +
+                    '<input id="rentalDistrict" name="district" type="text" autocomplete="address-level2" maxlength="80" value="' + escapeHtml(draft && draft.district ? draft.district : '') + '" placeholder="District" required>' +
+                '</div>' +
+                '<div class="rental-field rental-field-wide">' +
+                    '<label for="rentalVillage">Village / town</label>' +
+                    '<input id="rentalVillage" name="village" type="text" autocomplete="address-level3" maxlength="80" value="' + escapeHtml(draft && draft.village ? draft.village : '') + '" placeholder="Where is the field?" required>' +
                 '</div>' +
                 '<div class="rental-field rental-field-wide">' +
                     '<label for="rentalAcres">Land size <span class="rental-optional">(optional, acres)</span></label>' +
@@ -233,6 +454,7 @@ function handleRentalSubmit(event) {
     const daysField = document.getElementById('rentalDays');
     const nameField = document.getElementById('rentalName');
     const phoneField = document.getElementById('rentalPhone');
+    const stateField = document.getElementById('rentalState');
     const villageField = document.getElementById('rentalVillage');
     const districtField = document.getElementById('rentalDistrict');
     const acresField = document.getElementById('rentalAcres');
@@ -240,7 +462,7 @@ function handleRentalSubmit(event) {
     const operatorField = document.getElementById('rentalOperator');
     const transportField = document.getElementById('rentalTransport');
 
-    if (!dateField || !daysField || !nameField || !phoneField || !villageField || !districtField || !acresField || !notesField) return;
+    if (!dateField || !daysField || !nameField || !phoneField || !stateField || !villageField || !districtField || !acresField || !notesField) return;
 
     const date = dateField.value;
     if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)) {
@@ -270,6 +492,12 @@ function handleRentalSubmit(event) {
         return;
     }
     phoneField.value = phone;
+
+    const state = stateField.value;
+    if (!RENTAL_STATE_DESKS.some(function (desk) { return desk.state === state; })) {
+        rentalError('Please select your state.', stateField);
+        return;
+    }
 
     const village = villageField.value.trim();
     if (village.length < 2) {
@@ -302,6 +530,7 @@ function handleRentalSubmit(event) {
         days: days,
         name: name,
         phone: phone,
+        state: state,
         village: village,
         district: district,
         acres: acresText,
@@ -318,6 +547,7 @@ function handleRentalSubmit(event) {
         estimate: machine.price * days,
         name: name,
         phone: phone,
+        state: state,
         village: village,
         district: district,
         acres: acres,
@@ -339,7 +569,7 @@ function renderRentalConfirmation(request) {
         '<div class="rental-summary-row"><span>Start date</span><strong>' + escapeHtml(formatDate(request.date)) + '</strong></div>' +
         '<div class="rental-summary-row"><span>Duration</span><strong>' + request.days + (request.days === 1 ? ' day' : ' days') + '</strong></div>' +
         '<div class="rental-summary-row rental-summary-total"><span>Estimated equipment charge</span><strong>' + money(request.estimate) + '</strong></div>' +
-        '<div class="rental-summary-row"><span>Location</span><strong>' + escapeHtml(request.village) + ', ' + escapeHtml(request.district) + '</strong></div>' +
+        '<div class="rental-summary-row"><span>Location</span><strong>' + escapeHtml(request.village) + ', ' + escapeHtml(request.district) + ', ' + escapeHtml(request.state) + '</strong></div>' +
         (request.acres ? '<div class="rental-summary-row"><span>Land size</span><strong>' + escapeHtml(String(request.acres)) + ' acres</strong></div>' : '') +
         '<div class="rental-summary-row"><span>Operator</span><strong>' + (request.operator ? 'Needed' : 'Not needed') + '</strong></div>' +
         '<div class="rental-summary-row"><span>Transport</span><strong>' + (request.transport ? 'Needed' : 'Not needed') + '</strong></div>' +
@@ -388,7 +618,7 @@ function buildRentalWhatsAppUrl(request) {
         'Estimated equipment charge: ' + money(request.estimate),
         'Operator needed: ' + (request.operator ? 'Yes' : 'No'),
         'Transport needed: ' + (request.transport ? 'Yes' : 'No'),
-        'Location: ' + request.village + ', ' + request.district
+        'Location: ' + request.village + ', ' + request.district + ', ' + request.state
     ];
 
     if (request.acres) lines.push('Land size: ' + request.acres + ' acres');
