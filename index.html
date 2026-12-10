@@ -39,10 +39,12 @@
                 
                 <div class="nav-menu" id="navMenu">
                     <a href="#home" class="nav-link active" onclick="showSection('home'); return false;">Home</a>
+                    <a href="#farm-desk" class="nav-link" onclick="showSection('farm-desk'); return false;">Farm Desk</a>
+                    <a href="#buy-products" class="nav-link" onclick="showSection('buy-products'); return false;">Store</a>
+                    <a href="#harvesting" class="nav-link" onclick="showSection('harvesting'); return false;">Rental</a>
+                    <a href="#videos" class="nav-link" onclick="showSection('videos'); return false;">Academy</a>
                     <a href="#about" class="nav-link" onclick="showSection('about'); return false;">About</a>
                     <a href="#contact" class="nav-link" onclick="showSection('contact'); return false;">Contact</a>
-                    <a href="market-value.html" class="nav-link">Market Insights</a>
-                    <a href="#supplier-request" class="nav-link" onclick="showSection('supplier-request'); return false;">Sourcing Desk</a>
                     <button class="login-btn" id="loginBtn">
                         <i class="fas fa-user"></i>
                         <span>LOGIN</span>
@@ -103,9 +105,171 @@
                         Empowering farmers with photo-based crop screening, practical advisory tools,
                         live mandi prices, and modern agricultural solutions.
                     </p>
+                    <div class="hero-actions">
+                        <button type="button" class="hero-cta" onclick="showSection('farm-desk')">
+                            Open today's farm desk <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="hero-cta hero-cta-ghost" onclick="showSection('crop-doctor')">
+                            Check a crop photo
+                        </button>
+                    </div>
+                    <ul class="hero-stats">
+                        <li><strong>Daily</strong><span>mandi prices</span></li>
+                        <li><strong>5-day</strong><span>field forecast</span></li>
+                        <li><strong>3</strong><span>machines to rent</span></li>
+                    </ul>
                 </div>
 
-                <!-- Live farm desk: weather, mandi, calendar and schemes -->
+                <!-- Farm desk teaser -->
+                <section class="desk-teaser" aria-labelledby="deskTeaserTitle">
+                    <div class="desk-teaser-head">
+                        <div>
+                            <span class="eyebrow"><span class="live-desk-pulse" aria-hidden="true"></span> Live farm desk</span>
+                            <h2 id="deskTeaserTitle">Everything you need to decide today, in one place</h2>
+                            <p>Mandi rates, the five-day field outlook, what to sow this month and government schemes — updated every day for your district.</p>
+                        </div>
+                        <button type="button" class="pill-btn" onclick="showSection('farm-desk')">Open farm desk <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
+                    </div>
+                    <div class="desk-teaser-grid">
+                        <button type="button" class="desk-tile" onclick="showSection('farm-desk')">
+                            <span class="desk-tile-icon"><i class="fas fa-indian-rupee-sign" aria-hidden="true"></i></span>
+                            <strong>Mandi prices</strong>
+                            <small>Today's rates by crop and district</small>
+                        </button>
+                        <button type="button" class="desk-tile" onclick="showSection('farm-desk')">
+                            <span class="desk-tile-icon"><i class="fas fa-cloud-sun" aria-hidden="true"></i></span>
+                            <strong>5-day weather</strong>
+                            <small>Field outlook with spray and irrigation advice</small>
+                        </button>
+                        <button type="button" class="desk-tile" onclick="showSection('farm-desk')">
+                            <span class="desk-tile-icon"><i class="fas fa-calendar-days" aria-hidden="true"></i></span>
+                            <strong>Crop calendar</strong>
+                            <small>What to sow now and what to watch for</small>
+                        </button>
+                        <button type="button" class="desk-tile" onclick="showSection('farm-desk')">
+                            <span class="desk-tile-icon"><i class="fas fa-hand-holding-heart" aria-hidden="true"></i></span>
+                            <strong>Government schemes</strong>
+                            <small>Support worth checking for your farm</small>
+                        </button>
+                    </div>
+                </section>
+
+
+
+                <!-- Services Grid -->
+                <div class="section-head">
+                    <span class="eyebrow">Tools</span>
+                    <h2>What you can do on DAMGO</h2>
+                    <p>Six tools for checking crops, planning the season, buying inputs and finding machinery.</p>
+                </div>
+                <div class="services-grid">
+                    <div class="service-card">
+                        <div class="service-icon">
+                            <i class="fas fa-microscope"></i>
+                        </div>
+                        <h3 class="service-title">CropScan AI</h3>
+                        <p class="service-description">
+                            Upload a crop photo for an automated visual check and general treatment guidance. Confirm findings with a local agronomist.
+                        </p>
+                        <button class="service-btn" onclick="showSection('crop-doctor')">Diagnose Crops</button>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-icon">
+                            <i class="fas fa-seedling"></i>
+                        </div>
+                        <h3 class="service-title">CropWise</h3>
+                        <p class="service-description">
+                            Get personalized crop recommendations based on soil conditions and climate data.
+                        </p>
+                        <button class="service-btn" onclick="showSection('crop-advisory')">Get Advisory</button>
+                    </div>
+
+                    <div class="service-card">
+                <div class="service-icon">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <h3 class="service-title">Profit Planner</h3>
+                <p class="service-description">
+                    Estimate your crop revenue, costs and profit before you sow or sell.
+                </p>
+                <button class="service-btn" onclick="showSection('profit-calculator')">Calculate Profit</button>
+            </div>
+            <div class="service-card">
+                        <div class="service-icon">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <h3 class="service-title">DAMGO Academy</h3>
+                        <p class="service-description">
+                            Learn modern farming techniques through our comprehensive video library.
+                        </p>
+                        <button class="service-btn" onclick="showSection('videos')">Watch Videos</button>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <h3 class="service-title">Agri Store</h3>
+                        <p class="service-description">
+                            Purchase premium agricultural products, seeds, and farming equipment.
+                        </p>
+                        <button class="service-btn" onclick="showSection('buy-products')">Shop Now</button>
+                    </div>
+
+                    <div class="service-card">
+                        <div class="service-icon">
+                            <i class="fas fa-tractor"></i>
+                        </div>
+                        <h3 class="service-title">Machinery Rental</h3>
+                        <p class="service-description">
+                            Rent modern farming equipment and machinery for efficient crop management.
+                        </p>
+                        <button class="service-btn" onclick="showSection('harvesting')">Rent Equipment</button>
+                    </div>
+
+                </div>
+
+                <section class="home-steps" aria-labelledby="stepsTitle">
+                    <div class="section-head">
+                        <span class="eyebrow">How it works</span>
+                        <h2 id="stepsTitle">From checking the field to selling the crop</h2>
+                    </div>
+                    <ol class="steps-grid">
+                        <li>
+                            <span class="step-number">1</span>
+                            <h3>Check the field</h3>
+                            <p>Start with today's mandi rates, the five-day forecast and what to sow this month on the farm desk.</p>
+                        </li>
+                        <li>
+                            <span class="step-number">2</span>
+                            <h3>Plan the season</h3>
+                            <p>Match a crop to your soil, water and budget with CropWise, then test the numbers in the Profit Planner.</p>
+                        </li>
+                        <li>
+                            <span class="step-number">3</span>
+                            <h3>Act with confidence</h3>
+                            <p>Screen a crop photo, order inputs or book a machine — and confirm details with your local agriculture officer.</p>
+                        </li>
+                    </ol>
+                </section>
+            </div>
+
+            <!-- Farm Desk Section -->
+            <div id="farm-desk-section" class="page-section">
+                <div class="page-header">
+                    <button class="back-btn" onclick="showSection('home')">
+                        <i class="fas fa-arrow-left"></i> Back to Home
+                    </button>
+                    <h1 class="page-title">
+                        <i class="fas fa-house-chimney-window"></i>
+                        Farm Desk
+                    </h1>
+                    <p class="page-description">
+                        Mandi prices, the five-day field outlook, this month's crop calendar and government schemes — all in one desk.
+                    </p>
+                </div>
+
                 <section class="live-desk" id="liveDesk" aria-labelledby="liveDeskTitle" lang="en">
                     <div class="live-desk-head">
                         <div class="live-desk-heading">
@@ -225,74 +389,6 @@
                     </div>
                 </section>
 
-                <!-- Services Grid -->
-                <div class="services-grid">
-                    <div class="service-card">
-                        <div class="service-icon">
-                            <i class="fas fa-microscope"></i>
-                        </div>
-                        <h3 class="service-title">CropScan AI</h3>
-                        <p class="service-description">
-                            Upload a crop photo for an automated visual check and general treatment guidance. Confirm findings with a local agronomist.
-                        </p>
-                        <button class="service-btn" onclick="showSection('crop-doctor')">Diagnose Crops</button>
-                    </div>
-
-                    <div class="service-card">
-                        <div class="service-icon">
-                            <i class="fas fa-seedling"></i>
-                        </div>
-                        <h3 class="service-title">CropWise</h3>
-                        <p class="service-description">
-                            Get personalized crop recommendations based on soil conditions and climate data.
-                        </p>
-                        <button class="service-btn" onclick="showSection('crop-advisory')">Get Advisory</button>
-                    </div>
-
-                    <div class="service-card">
-                <div class="service-icon">
-                    <i class="fas fa-calculator"></i>
-                </div>
-                <h3 class="service-title">Profit Planner</h3>
-                <p class="service-description">
-                    Estimate your crop revenue, costs and profit before you sow or sell.
-                </p>
-                <button class="service-btn" onclick="showSection('profit-calculator')">Calculate Profit</button>
-            </div>
-            <div class="service-card">
-                        <div class="service-icon">
-                            <i class="fas fa-play-circle"></i>
-                        </div>
-                        <h3 class="service-title">DAMGO Academy</h3>
-                        <p class="service-description">
-                            Learn modern farming techniques through our comprehensive video library.
-                        </p>
-                        <button class="service-btn" onclick="showSection('videos')">Watch Videos</button>
-                    </div>
-
-                    <div class="service-card">
-                        <div class="service-icon">
-                            <i class="fas fa-shopping-cart"></i>
-                        </div>
-                        <h3 class="service-title">Agri Store</h3>
-                        <p class="service-description">
-                            Purchase premium agricultural products, seeds, and farming equipment.
-                        </p>
-                        <button class="service-btn" onclick="showSection('buy-products')">Shop Now</button>
-                    </div>
-
-                    <div class="service-card">
-                        <div class="service-icon">
-                            <i class="fas fa-tractor"></i>
-                        </div>
-                        <h3 class="service-title">Machinery Rental</h3>
-                        <p class="service-description">
-                            Rent modern farming equipment and machinery for efficient crop management.
-                        </p>
-                        <button class="service-btn" onclick="showSection('harvesting')">Rent Equipment</button>
-                    </div>
-
-                </div>
             </div>
 
             <!-- CropScan AI Section -->

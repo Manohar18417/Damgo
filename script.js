@@ -1312,11 +1312,8 @@ function setupWeatherControls() {
 function updateNavActiveState(activeSection) {
     const navLinks = document.querySelectorAll('.nav-link');
     navLinks.forEach(link => {
-        link.classList.remove('active');
-        if (link.textContent.toLowerCase().includes(activeSection.toLowerCase()) || 
-            (activeSection === 'home' && link.textContent.toLowerCase().includes('home'))) {
-            link.classList.add('active');
-        }
+        const target = (link.getAttribute('href') || '').replace('#', '');
+        link.classList.toggle('active', target === activeSection);
     });
 }
 
