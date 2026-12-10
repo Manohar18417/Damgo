@@ -535,6 +535,9 @@ function showSection(sectionName, options) {
     // Update navigation active state
     updateNavActiveState(sectionName);
 
+    // A direct visit to the farm desk always shows every card
+    if (sectionName === 'farm-desk') focusDeskCard(null);
+
     // Close mobile menu if open
     closeMobileMenu();
     syncShopVisibility();
@@ -554,6 +557,30 @@ function showSection(sectionName, options) {
 
 // Make showSection globally accessible
 window.showSection = showSection;
+
+// Farm desk focus: show a single desk card opened from a home tile
+const DESK_CARDS = ['mandi', 'weather', 'calendar', 'schemes'];
+
+function focusDeskCard(card) {
+    const desk = document.getElementById('liveDesk');
+    if (!desk) return;
+    const valid = DESK_CARDS.includes(card);
+    desk.classList.toggle('desk-focused', valid);
+    if (valid) {
+        desk.dataset.focus = card;
+    } else {
+        delete desk.dataset.focus;
+    }
+    const clear = document.getElementById('deskShowAll');
+    if (clear) clear.hidden = !valid;
+}
+
+function openFarmDesk(card) {
+    showSection('farm-desk');
+    focusDeskCard(card);
+}
+
+window.openFarmDesk = openFarmDesk;
 
 // A drag that selects text can still produce a click on a navigation control.
 // Briefly ignore navigation clicks that immediately follow a non-empty selection.

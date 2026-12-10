@@ -131,22 +131,22 @@
                         <button type="button" class="pill-btn" onclick="showSection('farm-desk')">Open farm desk <i class="fas fa-arrow-right" aria-hidden="true"></i></button>
                     </div>
                     <div class="desk-teaser-grid">
-                        <button type="button" class="desk-tile" onclick="showSection('farm-desk')">
+                        <button type="button" class="desk-tile" onclick="openFarmDesk('mandi')">
                             <span class="desk-tile-icon"><i class="fas fa-indian-rupee-sign" aria-hidden="true"></i></span>
                             <strong>Mandi prices</strong>
                             <small>Today's rates by crop and district</small>
                         </button>
-                        <button type="button" class="desk-tile" onclick="showSection('farm-desk')">
+                        <button type="button" class="desk-tile" onclick="openFarmDesk('weather')">
                             <span class="desk-tile-icon"><i class="fas fa-cloud-sun" aria-hidden="true"></i></span>
                             <strong>5-day weather</strong>
                             <small>Field outlook with spray and irrigation advice</small>
                         </button>
-                        <button type="button" class="desk-tile" onclick="showSection('farm-desk')">
+                        <button type="button" class="desk-tile" onclick="openFarmDesk('calendar')">
                             <span class="desk-tile-icon"><i class="fas fa-calendar-days" aria-hidden="true"></i></span>
                             <strong>Crop calendar</strong>
                             <small>What to sow now and what to watch for</small>
                         </button>
-                        <button type="button" class="desk-tile" onclick="showSection('farm-desk')">
+                        <button type="button" class="desk-tile" onclick="openFarmDesk('schemes')">
                             <span class="desk-tile-icon"><i class="fas fa-hand-holding-heart" aria-hidden="true"></i></span>
                             <strong>Government schemes</strong>
                             <small>Support worth checking for your farm</small>
@@ -286,6 +286,11 @@
                             </div>
                         </div>
                     </div>
+
+                    <button type="button" class="desk-show-all" id="deskShowAll" hidden onclick="showSection('farm-desk')">
+                        <i class="fas fa-table-cells-large" aria-hidden="true"></i>
+                        Show all farm desk cards
+                    </button>
 
                     <div class="live-desk-grid">
                         <article class="live-card live-card-mandi">

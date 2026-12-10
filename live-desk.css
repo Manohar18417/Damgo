@@ -73,6 +73,25 @@
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px; align-items: stretch;
 }
+/* Focused mode: one card opened from a home tile */
+.live-desk.desk-focused .live-desk-grid {
+    grid-template-columns: minmax(0, 780px); justify-content: center;
+}
+.live-desk[data-focus='mandi'] .live-card:not(.live-card-mandi),
+.live-desk[data-focus='weather'] .live-card:not(.live-card-weather),
+.live-desk[data-focus='calendar'] .live-card:not(.live-card-calendar),
+.live-desk[data-focus='schemes'] .live-card:not(.live-card-schemes) {
+    display: none;
+}
+.desk-show-all {
+    display: inline-flex; align-items: center; gap: 7px;
+    margin: 0 0 14px; padding: 8px 13px;
+    border: 1px solid #cfdccb; border-radius: 999px;
+    background: #f7faf3; color: #28573b;
+    font: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+}
+.desk-show-all:hover { background: #edf5e8; border-color: #b9cfb4; }
+.desk-show-all[hidden] { display: none; }
 .live-card {
     display: flex; flex-direction: column; min-width: 0;
     padding: 19px; border: 1px solid #e2e8dc; border-radius: 17px;
