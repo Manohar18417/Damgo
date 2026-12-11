@@ -118,8 +118,8 @@ h6 {
 /* LogoHeader artboard renders the emblem at 260px; the SVG keeps every
    ring and furrow as vector, so it stays sharp at header sizes. */
 .nav-brand .logo-mark {
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
 }
 
 .brand-name {
@@ -1264,8 +1264,8 @@ h6 {
 }
 
 .rd-footer .logo-mark {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
 }
 
 .rd-footer .brand-name {

@@ -784,8 +784,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .article-brand-mark {
-  border: 2px solid rgba(226, 192, 123, 0.82);
-  background: var(--forest-800);
+  background: transparent;
   box-shadow: 0 0 0 4px rgba(255, 253, 244, 0.07);
 }
 
