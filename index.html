@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="live-desk.css">
     <link rel="stylesheet" href="redesign.css">
     <link rel="stylesheet" href="crop-planner.css">
+    <link rel="stylesheet" href="cropwise.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=Fraunces:wght@600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <meta name="description" content="DAMGO — practical agri-tech for Indian farmers: live mandi rates, weather, crop screening, planning tools, store and machinery rental.">
@@ -82,10 +83,6 @@
                             <span class="rd-eyebrow">Practical tools for Indian farmers</span>
                             <h1 id="homeHeroTitle">Decide today, <em>harvest better</em> tomorrow</h1>
                             <p>Mandi rates, weather, crop screening, planning tools, inputs and machinery — everything a farmer needs, in one simple place.</p>
-                            <div class="rd-hero-actions">
-                                <a class="rd-btn rd-btn-primary" href="#farm-desk" onclick="showSection('farm-desk'); return false;">Open Farm Desk <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
-                                <a class="rd-btn rd-btn-outline" href="#crop-doctor" onclick="showSection('crop-doctor'); return false;">Check a crop photo</a>
-                            </div>
                             <div class="rd-hero-stats">
                                 <div><b>6+</b><span>Daily tools</span></div>
                                 <div><b>10</b><span>State rental desks</span></div>
@@ -517,179 +514,127 @@
                         CropWise
                     </h1>
                     <p class="page-description">
-                        Get personalized crop recommendations based on your soil conditions, climate data, and farming preferences
+                        Type your village, pick your soil, season and water. We read the live weather at your farm and today's mandi price, then name the one crop that fits your land.
                     </p>
                 </div>
 
-                <div class="advisory-container">
-                    <div class="advisory-form-card">
-                        <h3>Farm Information</h3>
-                        <p>Provide your farm details to get the best crop recommendations</p>
-                        
-                        <form id="advisoryForm">
-                            <div class="form-group">
-                                <label for="farmLocation">
-                                    <i class="fas fa-map-marker-alt"></i>
-                                    Farm Location
-                                </label>
-                                <input type="text" id="farmLocation" name="location" placeholder="Enter your farm location" required>
-                            </div>
-                            
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="soilType">
-                                        <i class="fas fa-mountain"></i>
-                                        Soil Type
-                                    </label>
-                                    <select id="soilType" name="soilType" required>
-                                        <option value="">Select Soil Type</option>
-                                        <option value="clay">Clay Soil</option>
-                                        <option value="sandy">Sandy Soil</option>
-                                        <option value="loamy">Loamy Soil</option>
-                                        <option value="silt">Silt Soil</option>
-                                        <option value="peaty">Peaty Soil</option>
-                                        <option value="chalky">Chalky Soil</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label for="farmSize">
-                                        <i class="fas fa-expand-arrows-alt"></i>
-                                        Farm Size (acres)
-                                    </label>
-                                    <input type="number" id="farmSize" name="farmSize" placeholder="Enter farm size" min="0.1" step="0.1" required>
-                                </div>
-                            </div>
-                            
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="season">
-                                        <i class="fas fa-calendar-alt"></i>
-                                        Season
-                                    </label>
-                                    <select id="season" name="season" required>
-                                        <option value="">Select Season</option>
-                                        <option value="kharif">Kharif (Monsoon)</option>
-                                        <option value="rabi">Rabi (Winter)</option>
-                                        <option value="zaid">Zaid (Summer)</option>
-                                    </select>
-                                </div>
-                                <div class="form-group">
-                                    <label for="waterSource">
-                                        <i class="fas fa-tint"></i>
-                                        Water Source
-                                    </label>
-                                    <select id="waterSource" name="waterSource" required>
-                                        <option value="">Select Water Source</option>
-                                        <option value="rainfall">Rainfall</option>
-                                        <option value="irrigation">Irrigation</option>
-                                        <option value="both">Both</option>
-                                    </select>
-                                </div>
-                            </div>
-                            
-                            <div class="form-group">
-                                    <label for="budget">
-                                            <i class="fas fa-rupee-sign"></i>
-            Budget Range (₹) – total for your farm
-        </label>
-                                <select id="budget" name="budget" required>
-                                    <option value="">Select Budget Range</option>
-                                    <option value="low">₹10,000 - ₹50,000</option>
-                                    <option value="medium">₹50,000 - ₹1,00,000</option>
-                                    <option value="high">₹1,00,000 - ₹2,00,000</option>
-                                    <option value="premium">Above ₹2,00,000</option>
+                <div class="cw2-shell">
+                    <form class="cw2-form" id="advisoryForm" novalidate>
+                        <h3>Your farm</h3>
+                        <p class="cw2-sub">Fill this once. The answer updates by itself every time you change something.</p>
+
+                        <label class="cw2-field">
+                            <span><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Village, town or district</span>
+                            <input type="text" id="farmLocation" name="location" placeholder="e.g. Vizag, Guntur, Nashik" autocomplete="off" spellcheck="false">
+                            <small class="cw2-hint" id="cw2PlaceHint" aria-live="polite"></small>
+                        </label>
+
+                        <div class="cw2-two">
+                            <label class="cw2-field">
+                                <span><i class="fas fa-mountain" aria-hidden="true"></i> Soil type</span>
+                                <select id="soilType" name="soilType">
+                                    <option value="">Select soil</option>
+                                    <option value="black">Black soil (regur)</option>
+                                    <option value="red">Red soil</option>
+                                    <option value="sandy">Sandy soil</option>
+                                    <option value="loamy">Loamy soil</option>
+                                    <option value="clay">Clay soil</option>
+                                    <option value="silt">Silt soil</option>
+                                    <option value="chalky">Chalky soil</option>
                                 </select>
-                                <p class="budget-hint" id="budgetHint" aria-live="polite"></p>
-                            </div>
-                            
-                            <button type="submit" class="predict-btn">
-                                <i class="fas fa-chart-line"></i>
-                                Get Crop Recommendations
-                            </button>
-                        </form>
-                    </div>
-
-                    <div class="result-card" id="advisoryResults" style="display: none;">
-                         <h3>
- <i class="fas fa-leaf"></i>
- <span id="resultHeading">Recommended Crop</span>
- </h3>
-
- <div class="budget-shortfall" id="budgetShortfall" style="display: none;">
- <h4>
- <i class="fas fa-triangle-exclamation"></i>
- <span id="shortfallTitle">Budget too low for this farm size</span>
- </h4>
- <p class="shortfall-summary" id="shortfallSummary"></p>
- <div class="shortfall-stats">
- <div class="shortfall-stat">
- <span>Farm size</span>
- <strong id="shortfallSize">—</strong>
- </div>
- <div class="shortfall-stat">
- <span>Your budget</span>
- <strong id="shortfallBudget">—</strong>
- </div>
- <div class="shortfall-stat">
- <span>Minimum needed</span>
- <strong id="shortfallNeeded">—</strong>
- </div>
- <div class="shortfall-stat">
- <span>Budget covers</span>
- <strong id="shortfallAcres">—</strong>
- </div>
- </div>
- <p class="shortfall-tip" id="shortfallTip"></p>
- <button type="button" class="shortfall-btn" id="shortfallUseSize">
- <i class="fas fa-seedling"></i>
- Try <span id="shortfallBtnAcres">5</span> acres instead
- </button>
- </div>
-
- <div class="crop-result" id="cropResult">
-                            <div class="crop-image">
-                                <img id="cropImg" src="/crops/rice.jpg" alt="Recommended crop">
-                            </div>
-                            <div class="crop-details">
-                                <h4 id="cropName">Rice</h4>
-                                <p id="cropDescription">
-                                    Rice is an excellent choice for your farm conditions. It grows well in clay soil with good water availability.
-                                </p>
-                                <p class="crop-reason" id="cropReason"></p>
-                            </div>
+                                <small class="cw2-hint">Not sure? <a href="#cw2Guide" onclick="document.getElementById('cw2Guide').scrollIntoView({behavior:'smooth'}); return false;">See all soil types below</a></small>
+                            </label>
+                            <label class="cw2-field">
+                                <span><i class="fas fa-expand-arrows-alt" aria-hidden="true"></i> Farm size (acres)</span>
+                                <input type="number" id="farmSize" name="farmSize" min="0.1" max="1000" step="0.1" value="1" inputmode="decimal">
+                            </label>
                         </div>
-                        
-                        <p class="crop-alternatives" id="cropAlternatives"></p>
 
- <p class="crop-cost" id="cropCost"></p>
-
-                        <div class="additional-info">
-                            <div class="info-section">
-                                <h4>
-                                    <i class="fas fa-calendar"></i>
-                                    Growing Season
-                                </h4>
-                                <p id="growingSeason">Best planted during Kharif season (June-July)</p>
-                            </div>
-                            
-                            <div class="info-section">
-                                <h4>
-                                    <i class="fas fa-clock"></i>
-                                    Harvest Time
-                                </h4>
-                                <p id="harvestTime">Ready for harvest in 120-150 days</p>
-                            </div>
-                            
-                            <div class="info-section">
-                                <h4>
-                                    <i class="fas fa-chart-bar"></i>
-                                    Expected Yield
-                                </h4>
-                                <p id="expectedYield">25-30 quintals per acre</p>
-                            </div>
+                        <div class="cw2-two">
+                            <label class="cw2-field">
+                                <span><i class="fas fa-calendar-alt" aria-hidden="true"></i> Season</span>
+                                <select id="season" name="season">
+                                    <option value="">Select season</option>
+                                    <option value="kharif">Kharif (monsoon)</option>
+                                    <option value="rabi">Rabi (winter)</option>
+                                    <option value="zaid">Zaid (summer)</option>
+                                </select>
+                            </label>
+                            <label class="cw2-field">
+                                <span><i class="fas fa-tint" aria-hidden="true"></i> Water source</span>
+                                <select id="waterSource" name="waterSource">
+                                    <option value="">Select water</option>
+                                    <option value="rainfall">Rain only</option>
+                                    <option value="irrigation">Irrigation</option>
+                                    <option value="both">Both</option>
+                                </select>
+                                <small class="cw2-hint">What each source can grow is explained below.</small>
+                            </label>
                         </div>
+
+                        <label class="cw2-field">
+                            <span><i class="fas fa-rupee-sign" aria-hidden="true"></i> Budget for the whole farm</span>
+                            <select id="budget" name="budget">
+                                <option value="">Select budget</option>
+                                <option value="low">₹10,000 – ₹50,000</option>
+                                <option value="medium">₹50,000 – ₹1,00,000</option>
+                                <option value="high">₹1,00,000 – ₹2,00,000</option>
+                                <option value="premium">Above ₹2,00,000</option>
+                            </select>
+                        </label>
+
+                        <p class="cw2-hint cw2-hint-line" id="budgetHint" aria-live="polite"></p>
+
+                        <button type="submit" class="cw2-go">
+                            <i class="fas fa-seedling" aria-hidden="true"></i> <span id="cw2GoLabel">Show my best crop</span>
+                        </button>
+                    </form>
+
+                    <div class="cw2-result" id="advisoryResults">
+                        <div class="cw2-live-card" id="cw2Weather">
+                            <p class="cw2-empty">Type your village above. We read the live weather at your farm and today's mandi prices, then tell you the one crop that fits.</p>
+                        </div>
+                        <div id="cw2Best"></div>
+                        <div id="cw2Alts"></div>
                     </div>
                 </div>
+
+                <section class="cw2-guide" id="cw2Guide">
+                    <div class="cw2-guide-head">
+                        <div>
+                            <p class="cw2-live-eyebrow"><i class="fas fa-book-open" aria-hidden="true"></i> Field guide</p>
+                            <h2>Know your soil and your water</h2>
+                            <p>Most crop decisions go wrong here, not in the seed shop. Tap your soil or your water source and see what it really means for your field.</p>
+                        </div>
+                    </div>
+
+                    <div class="cw2-guide-block">
+                        <h3><i class="fas fa-mountain" aria-hidden="true"></i> The 7 soil types in India</h3>
+                        <div class="cw2-soil-grid" id="cw2SoilGrid"></div>
+                    </div>
+
+                    <div class="cw2-guide-block">
+                        <h3><i class="fas fa-tint" aria-hidden="true"></i> Water sources and what they support</h3>
+                        <div class="cw2-water-grid" id="cw2WaterGrid"></div>
+                    </div>
+
+                    <div class="cw2-guide-block">
+                        <h3><i class="fas fa-seedling" aria-hidden="true"></i> Water each crop needs, and the best way to irrigate it</h3>
+                        <div class="cw2-table-wrap">
+                            <table class="cw2-table">
+                                <thead>
+                                    <tr><th>Crop</th><th>Water needed</th><th>Best irrigation</th><th>Watch out for</th></tr>
+                                </thead>
+                                <tbody id="cw2CropWater"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <p class="cw2-guide-foot">
+                        Soil types follow the Indian Council of Agricultural Research classification. Water needs are typical values for one acre in a normal year —
+                        your soil and your rainfall change them. Ask your village agriculture assistant (Rythu Bharosa / Krishi Vigyan Kendra) for a free soil test every 2 years.
+                    </p>
+                </section>
             </div>
 
             <!-- Profit Planner Section -->
