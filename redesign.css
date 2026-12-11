@@ -108,19 +108,12 @@ h6 {
 }
 
 .logo-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   width: 32px;
   height: 32px;
+  flex: 0 0 auto;
   border-radius: 9px;
-  background: var(--rd-green-600);
-  color: #fff;
-  font-family: 'Sora', sans-serif;
-  font-size: 1.08rem;
-  font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  object-fit: contain;
 }
 
 .brand-name {
@@ -1264,8 +1257,8 @@ h6 {
 }
 
 .rd-footer .logo-mark {
-  background: var(--rd-amber);
-  color: var(--rd-green-900);
+  width: 34px;
+  height: 34px;
 }
 
 .rd-footer .brand-name {
