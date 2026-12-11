@@ -2,6 +2,11 @@ import { initializeShop, syncShopVisibility } from './shop.js';
 import { initializeProfitCalculator } from './profit-calculator.js';
 import { initializeMachineryRental } from './rental.js';
 import { initializeLiveDesk } from './live-desk.js';
+import { initCropPlanner } from './crop-planner.js';
+
+// The planner is started by showSection(), which is defined below and also
+// called from inline onclick handlers.
+window.initCropPlanner = initCropPlanner;
 
 // DAMGO Agricultural Platform - Complete JavaScript Functionality
 
@@ -562,6 +567,9 @@ function showSection(sectionName, options) {
     if (sectionName === 'buy-products') initializeShop(showNotification);
     if (sectionName === 'profit-calculator') initializeProfitCalculator();
     if (sectionName === 'harvesting') initializeMachineryRental(showNotification);
+    if (sectionName === 'crop-planner' && typeof window.initCropPlanner === 'function') {
+        window.initCropPlanner();
+    }
 
     // Initialize section-specific functionality
     if (sectionName === 'crop-doctor') {
