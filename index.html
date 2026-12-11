@@ -346,7 +346,7 @@
 
             </div>
 
-            <!-- Crop planner: what to sow in a given month, with live weather -->
+                        <!-- Sowing planner: month + state in, one clear crop answer out -->
             <div id="crop-planner-section" class="page-section">
                 <div class="page-header">
                     <button class="back-btn" onclick="showSection('home')">
@@ -354,11 +354,11 @@
                     </button>
                     <h1 class="page-title">
                         <i class="fas fa-seedling"></i>
-                        What to sow this month
+                        Which crop should I sow?
                     </h1>
                     <p class="page-description">
-                        Pick a month and your land size. You get the crops that fit that month, what each one costs, what
-                        it can earn back, and the live price and weather for your district.
+                        Choose the month you want to sow and your state. We tell you the best crop, what it costs, what
+                        you can earn, and how this week's weather affects it.
                     </p>
                 </div>
 
@@ -367,6 +367,10 @@
                         <label class="cw-field" for="cwMonth">
                             <span>I want to sow in</span>
                             <select id="cwMonth"></select>
+                        </label>
+                        <label class="cw-field" for="cwState">
+                            <span>My state</span>
+                            <select id="cwState"></select>
                         </label>
                         <label class="cw-field" for="cwAcres">
                             <span>My land (acres)</span>
@@ -378,59 +382,39 @@
                             <button type="button" data-cw-acre="2">2 acres</button>
                             <button type="button" data-cw-acre="5">5 acres</button>
                         </div>
-                        <label class="cw-field" for="cwMandiState">
-                            <span>Price from mandi in</span>
-                            <select id="cwMandiState"></select>
-                        </label>
                     </div>
 
-                    <section class="cw-weather" aria-labelledby="cwWeatherTitle">
-                        <div class="cw-weather-head">
-                            <div>
-                                <span class="cw-kicker"><span class="cw-live-dot" aria-hidden="true"></span> Live weather</span>
-                                <h2 id="cwWeatherTitle">Your field, right now</h2>
-                                <p class="cw-weather-place"><i class="fas fa-location-dot" aria-hidden="true"></i> <span id="cwWeatherPlace">Finding your location…</span></p>
-                            </div>
-                            <button type="button" class="cw-refresh" id="cwWeatherRefresh">
-                                <i class="fas fa-rotate" aria-hidden="true"></i> Refresh
-                            </button>
-                        </div>
-                        <div id="cwWeatherNow" class="cw-weather-now">
-                            <div class="cw-wx-loading">Reading the forecast…</div>
-                        </div>
-                        <ul class="cw-weather-days" id="cwWeatherList" aria-live="polite">
-                            <li class="cw-wx-loading">Reading the forecast…</li>
-                        </ul>
-                        <p class="cw-source">
-                            <i class="fas fa-satellite-dish" aria-hidden="true"></i>
-                            Forecast from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> ·
-                            <span id="cwWeatherUpdated">Updating…</span>
-                        </p>
+                    <h2 class="cw-answer" id="cwAnswer">Working out the best crop…</h2>
+
+                    <div id="cwResult">
+                        <p class="cw-loading">Finding the best crop for you…</p>
+                    </div>
+
+                    <section class="cw-alts" aria-labelledby="cwAltTitle">
+                        <h2 class="cw-alts-title" id="cwAltTitle">Other crops</h2>
+                        <ul class="cw-alt-list" id="cwAltList"></ul>
+                        <button type="button" class="cw-alt-toggle" id="cwAltToggle" hidden>Show all other crops</button>
                     </section>
 
-                    <h2 class="cw-plan-title">Crop options for your month</h2>
-                    <p class="cw-plan-summary" id="cwMonthSummary">Working out the best crops…</p>
-                    <div class="cw-plan-grid" id="cwPlanGrid" aria-live="polite"></div>
-                    <p class="cw-price-note" id="cwPriceNote"></p>
-
                     <div class="cw-method">
-                        <h2>How these numbers are worked out</h2>
+                        <h2>How we work this out</h2>
                         <ul>
-                            <li><strong>Cost to grow</strong> is the Government of India’s own cost of cultivation per acre (CACP studies, C2 method, irrigated), rounded.</li>
-                            <li><strong>Yield</strong> uses two figures — a good year and a poor year — so you see a range, not one hopeful number.</li>
-                            <li><strong>Price</strong> is today’s real mandi rate where the feed has your crop; otherwise it is a planning estimate and labelled as one.</li>
-                            <li><strong>MSP</strong> is the announced 2025–26 minimum support price. Only some crops have one.</li>
+                            <li><strong>Best crop</strong> is the one that matches your sowing month and your state's current weather, and earns the most per acre.</li>
+                            <li><strong>Cost to grow</strong> uses the Government of India's cost of cultivation per acre (CACP, irrigated), rounded.</li>
+                            <li><strong>Profit</strong> shows a good year and a poor year, so you see the range instead of one hopeful number.</li>
+                            <li><strong>Price</strong> is today's real mandi rate for your state where we have it, otherwise the normal market price. <strong>MSP</strong> is the announced 2025–26 support price.</li>
+                            <li><strong>Weather</strong> is the live forecast for your state, and the advice is written for the crop we recommend.</li>
                         </ul>
                         <p class="cw-method-note">
-                            These are planning figures, not a guarantee. Your soil, water, variety and the market on the day
-                            you sell decide the real number. Before you sow, confirm the variety and dose with your local
-                            agriculture office or call the Kisan Call Centre on <a href="tel:18001801551">1800-180-1551</a> (free).
+                            These are planning figures, not a guarantee — your soil, water and the market on the day you sell
+                            decide the real number. Before sowing, confirm the variety and dose with your local agriculture
+                            office or call the Kisan Call Centre on <a href="tel:18001801551">1800-180-1551</a> (free).
                         </p>
                     </div>
                 </div>
             </div>
 
-            <!-- CropScan AI Section -->
+<!-- CropScan AI Section -->
             <div id="crop-doctor-section" class="page-section">
                 <div class="page-header">
                     <button class="back-btn" onclick="showSection('home')">

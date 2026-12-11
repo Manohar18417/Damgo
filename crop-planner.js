@@ -1,25 +1,26 @@
 /**
- * CropWise — month planner with live weather and live mandi prices.
+ * Sowing Planner — pick a month and a state, get the single best crop with a
+ * profit estimate and a weather report written for that crop.
  *
- * Data sources (all free, all public, no API key):
- *  - Weather:  Open-Meteo  https://open-meteo.com/  (CC-BY 4.0, no key)
- *  - Prices:   Agmarknet via data.gov.in, served by https://api.dharun.dev/v1/mandi
- *
- * The weather panel refreshes every 10 minutes while the section is open, so a
- * farmer who leaves the page up sees the current reading rather than a stale one.
+ * Data sources (all free, public, no API key):
+ *  - Weather: Open-Meteo  https://open-meteo.com/
+ *  - Prices:  Agmarknet via data.gov.in, served by https://api.dharun.dev/v1/mandi
  */
 
 import {
     CROPS,
-    MANDI_STATES,
     MONTHS,
+    STATES,
     scoreCrop,
-    cropEconomics
+    cropEconomics,
+    harvestWindow
 } from './crop-planner-data.js';
 
 const WEATHER_API = 'https://api.open-meteo.com/v1/forecast';
 const MANDI_API = 'https://api.dharun.dev/v1/mandi';
 const REFRESH_MS = 10 * 60 * 1000;
+const PRICE_CACHE_KEY = 'damgoPlannerPricesV2';
+const PRICE_CACHE_MAX_AGE = 24 * 3600 * 1000;
 
 const WEATHER_CODES = {
     0: 'Clear sky', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Overcast',
@@ -33,76 +34,49 @@ const WEATHER_CODES = {
 const state = {
     month: new Date().getMonth() + 1,
     acres: 1,
-    mandiState: 'Telangana',
-    weather: null,      // { place, tmax, tmin, tnow, rain7, humidity, wind, days[] }
+    region: 'Telangana',
+    usingDevice: false,
+    deviceCoords: null,
+    weather: null,
     weatherAt: 0,
-    mandiPrices: null,  // { byCrop: Map, date }
-    mandiAt: 0,
-    weatherTimer: null,
-    ready: false
+    weatherKey: '',
+    prices: null,        // { map: Map<id, price>, date }
+    pricesAt: 0,
+    showAll: false,
+    ready: false,
+    timer: null
 };
 
-const money = (n) => '₹' + Math.round(n).toLocaleString('en-IN');
+const money = (n) => {
+    const v = Math.round(n);
+    return (v < 0 ? '−₹' : '₹') + Math.abs(v).toLocaleString('en-IN');
+};
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/** 2026-12-11 -> "11 Dec 2026". A farmer should never read a machine date. */
+const niceDate = (iso) => {
+    const d = new Date(`${iso}T12:00:00`);
+    if (Number.isNaN(d.getTime())) return iso;
+    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+};
 
 /* ---------------------------------------------------------------- weather */
 
-async function geolocate() {
-    const saved = localStorage.getItem('damgoPlannerPlace');
-    if (saved) {
-        try {
-            const p = JSON.parse(saved);
-            if (p && p.lat && p.lon && Date.now() - p.at < 7 * 24 * 3600 * 1000) return p;
-        } catch { /* ignore a corrupt value */ }
-    }
-
-    // Ask the browser first: one permission prompt, then every later visit is instant.
-    const fromBrowser = await new Promise((resolve) => {
-        if (!navigator.geolocation) return resolve(null);
-        const timer = setTimeout(() => resolve(null), 8000);
-        navigator.geolocation.getCurrentPosition(
-            (pos) => { clearTimeout(timer); resolve({ lat: pos.coords.latitude.toFixed(3), lon: pos.coords.longitude.toFixed(3), label: 'Your location' }); },
-            () => { clearTimeout(timer); resolve(null); },
-            { timeout: 7000, maximumAge: 30 * 60 * 1000 }
-        );
-    });
-    if (fromBrowser) {
-        savePlace(fromBrowser);
-        return fromBrowser;
-    }
-
-    // Otherwise fall back to a coarse city, using a free reverse-geolocation service.
-    try {
-        const res = await fetch('https://ipwho.is/', { cache: 'no-store' });
-        const data = await res.json();
-        if (data && data.success !== false && data.latitude) {
-            const place = {
-                lat: Number(data.latitude).toFixed(3),
-                lon: Number(data.longitude).toFixed(3),
-                label: [data.city, data.region].filter(Boolean).join(', ') || 'Approximate location'
-            };
-            savePlace(place);
-            return place;
-        }
-    } catch { /* fall through to the default */ }
-
-    return { lat: '17.385', lon: '78.487', label: 'Hyderabad' };
-}
-
-function savePlace(place) {
-    try {
-        localStorage.setItem('damgoPlannerPlace', JSON.stringify({ ...place, at: Date.now() }));
-    } catch { /* private mode — fine, we just ask again next time */ }
+function regionCoords() {
+    if (state.usingDevice && state.deviceCoords) return state.deviceCoords;
+    const found = STATES.find((s) => s.name === state.region);
+    if (found) return { lat: found.lat, lon: found.lon, label: `${found.city}, ${found.name}` };
+    return { lat: 20.30, lon: 85.82, label: 'Bhubaneswar, Odisha' };
 }
 
 async function loadWeather() {
-    const setList = (html) => {
-        const list = document.getElementById('cwWeatherList');
-        if (list) list.innerHTML = html;
-    };
-    setList('<li class="cw-wx-loading">Reading the forecast…</li>');
+    const place = regionCoords();
+    const key = `${place.lat},${place.lon}`;
+    if (state.weather && state.weatherKey === key && Date.now() - state.weatherAt < REFRESH_MS) {
+        render();
+        return;
+    }
 
-    const place = await geolocate();
     const params = new URLSearchParams({
         latitude: place.lat,
         longitude: place.lon,
@@ -128,9 +102,7 @@ async function loadWeather() {
             wind: data.daily.wind_speed_10m_max[i]
         }));
 
-        // Soil moisture arrives hourly in m³/m³. Convert the next 48 hours to a reading.
-        const soil = (data.hourly && data.hourly.soil_moisture_3_to_9cm || []).slice(0, 48).filter((v) => v != null);
-        const soilAvg = soil.length ? soil.reduce((a, b) => a + b, 0) / soil.length : null;
+        const soil = (data.hourly?.soil_moisture_3_to_9cm || []).slice(0, 48).filter((v) => v != null);
 
         state.weather = {
             place: place.label,
@@ -141,64 +113,16 @@ async function loadWeather() {
             tmax: Math.max(...days.map((d) => d.tmax)),
             tmin: Math.min(...days.map((d) => d.tmin)),
             rain7: days.reduce((a, d) => a + d.rain, 0),
-            soil: soilAvg,
+            soil: soil.length ? soil.reduce((a, b) => a + b, 0) / soil.length : null,
             days
         };
         state.weatherAt = Date.now();
-        renderWeather();
-        renderPlan();
+        state.weatherKey = key;
     } catch (err) {
-        setList('<li class="cw-wx-loading">Could not load the forecast right now. Check your connection and refresh.</li>');
-        const upd = document.getElementById('cwWeatherUpdated');
-        if (upd) upd.textContent = 'Weather unavailable';
-        console.warn('CropWise weather failed:', err);
+        state.weather = null;
+        console.warn('Planner weather failed:', err);
     }
-}
-
-function renderWeather() {
-    const w = state.weather;
-    if (!w) return;
-
-    const placeEl = document.getElementById('cwWeatherPlace');
-    if (placeEl) placeEl.textContent = w.place;
-
-    const now = document.getElementById('cwWeatherNow');
-    if (now) {
-        now.innerHTML = `
-            <div class="cw-wx-now-main">
-                <strong>${Math.round(w.tnow)}°</strong>
-                <span>${esc(WEATHER_CODES[w.code] || 'Current weather')}</span>
-            </div>
-            <ul class="cw-wx-facts">
-                <li><i class="fas fa-droplet" aria-hidden="true"></i> ${w.humidity}% humidity</li>
-                <li><i class="fas fa-wind" aria-hidden="true"></i> ${Math.round(w.wind)} km/h wind</li>
-                <li><i class="fas fa-cloud-rain" aria-hidden="true"></i> ${w.rain7.toFixed(1)} mm in 7 days</li>
-                <li><i class="fas fa-temperature-half" aria-hidden="true"></i> ${Math.round(w.tmin)}° – ${Math.round(w.tmax)}° this week</li>
-                ${w.soil != null ? `<li><i class="fas fa-seedling" aria-hidden="true"></i> Soil moisture ${(w.soil * 100).toFixed(1)}% (0–9 cm)</li>` : ''}
-            </ul>`;
-    }
-
-    const list = document.getElementById('cwWeatherList');
-    if (list) {
-        list.innerHTML = w.days.map((d, i) => {
-            const date = new Date(d.iso + 'T12:00:00');
-            const label = i === 0 ? 'Today' : date.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric' });
-            const wet = d.rain >= 2;
-            return `<li class="cw-wx-day${wet ? ' is-wet' : ''}">
-                <span class="cw-wx-day-label">${label}</span>
-                <span class="cw-wx-day-icon" title="${esc(WEATHER_CODES[d.code] || '')}"><i class="fas ${weatherIcon(d.code)}" aria-hidden="true"></i></span>
-                <span class="cw-wx-day-temp">${Math.round(d.tmin)}° / ${Math.round(d.tmax)}°</span>
-                <span class="cw-wx-day-rain">${d.rain > 0 ? d.rain.toFixed(1) + ' mm' : '—'}</span>
-                <span class="cw-wx-day-chance">${d.chance != null ? d.chance + '%' : ''}</span>
-            </li>`;
-        }).join('');
-    }
-
-    const upd = document.getElementById('cwWeatherUpdated');
-    if (upd) {
-        const t = new Date(state.weatherAt);
-        upd.textContent = `Updated ${t.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}`;
-    }
+    render();
 }
 
 function weatherIcon(code) {
@@ -214,10 +138,7 @@ function weatherIcon(code) {
 
 /* ------------------------------------------------------------------ mandi */
 
-/**
- * Crop ids mapped to the words Agmarknet uses, so a live price can be matched.
- * The first pattern that hits wins; order matters (green chilli before chilli).
- */
+/** Crop ids mapped to the words Agmarknet uses. Order matters. */
 const PRICE_MATCHERS = [
     { id: 'green-chilli', test: /chilli|chili|mirchi/i, prefer: /green/i },
     { id: 'paddy', test: /^(paddy|rice)/i },
@@ -234,196 +155,268 @@ const PRICE_MATCHERS = [
     { id: 'banana', test: /banana/i }
 ];
 
-const PRICE_CACHE_KEY = 'damgoPlannerPricesV1';
-const PRICE_CACHE_MAX_AGE = 24 * 3600 * 1000;
-
-/** Last good prices for this state, so an outage does not blank the page. */
 function readPriceCache() {
     try {
         const raw = localStorage.getItem(PRICE_CACHE_KEY);
-        if (!raw) return null;
+        if (!raw) return {};
         const saved = JSON.parse(raw);
-        if (!saved || !saved.prices || !saved.at) return null;
-        if (Date.now() - saved.at > PRICE_CACHE_MAX_AGE) return null;
-        return saved;
+        return saved && typeof saved === 'object' ? saved : {};
     } catch {
-        return null;
+        return {};
     }
 }
 
 async function fetchMandiRows() {
-    // No date parameter: the feed then returns the latest published day,
-    // which matters early in the morning before markets report.
-    // Keep limit at 1000 or below — the API returns nothing above it.
-    const params = new URLSearchParams({
-        state: state.mandiState,
-        limit: '1000'
-    });
+    // No date: the feed returns the latest published day. Keep limit at 1000 or
+    // below — the API silently returns nothing above it.
+    const params = new URLSearchParams({ state: state.region, limit: '1000' });
     const res = await fetch(`${MANDI_API}?${params}`, { cache: 'no-store' });
     if (!res.ok) throw new Error(`mandi ${res.status}`);
     const payload = await res.json();
     return Array.isArray(payload.data) ? payload.data : [];
 }
 
-async function loadMandiPrices() {
-    // Show the cached prices immediately, then try to refresh them.
-    const cached = readPriceCache();
-    if (cached && cached.state === state.mandiState && !state.mandiPrices) {
-        state.mandiPrices = {
-            prices: new Map(cached.prices),
-            date: cached.date,
-            count: cached.count
-        };
-        state.mandiAt = cached.at;
-        renderPlan();
+async function loadPrices() {
+    const region = state.region;
+    const cache = readPriceCache()[region];
+
+    // Show cached prices straight away so a slow or broken feed never blanks the page.
+    if (cache && Date.now() - cache.at < PRICE_CACHE_MAX_AGE) {
+        state.prices = { map: new Map(cache.prices), date: cache.date };
+        render();
     }
 
     try {
         let rows;
         try {
             rows = await fetchMandiRows();
-        } catch (first) {
-            // The feed is occasionally unreachable for a few seconds; one retry
-            // is enough to ride that out without hammering it.
+        } catch {
             await new Promise((r) => setTimeout(r, 1200));
             rows = await fetchMandiRows();
         }
+        if (state.region !== region) return; // the farmer moved on while we waited
 
-        // Median modal price per crop, which ignores one odd market's outlier.
-        const byCrop = new Map();
+        const buckets = new Map();
         for (const row of rows) {
             if (!row || !row.commodity || !row.modal_price) continue;
             const match = PRICE_MATCHERS.find((m) => m.test.test(row.commodity));
             if (!match) continue;
             if (!match.prefer || match.prefer.test(row.variety || row.commodity)) {
-                if (!byCrop.has(match.id)) byCrop.set(match.id, []);
-                byCrop.get(match.id).push(row.modal_price);
+                if (!buckets.has(match.id)) buckets.set(match.id, []);
+                buckets.get(match.id).push(row.modal_price);
             }
         }
-        const prices = new Map();
-        for (const [id, list] of byCrop) {
+
+        const map = new Map();
+        for (const [id, list] of buckets) {
             list.sort((a, b) => a - b);
-            prices.set(id, list[Math.floor(list.length / 2)]);
+            map.set(id, list[Math.floor(list.length / 2)]);   // median, ignores one odd market
         }
 
         const date = rows[0] ? rows[0].date : new Date().toISOString().slice(0, 10);
-        state.mandiPrices = { prices, date, count: rows.length };
-        state.mandiAt = Date.now();
+        state.prices = { map, date };
+        state.pricesAt = Date.now();
 
-        if (prices.size) {
-            try {
-                localStorage.setItem(PRICE_CACHE_KEY, JSON.stringify({
-                    state: state.mandiState,
-                    date,
-                    count: rows.length,
-                    prices: [...prices],
-                    at: state.mandiAt
-                }));
-            } catch { /* private mode or full storage — the page still works */ }
+        if (map.size) {
+            const all = readPriceCache();
+            all[region] = { prices: [...map], date, at: state.pricesAt };
+            localStorage.setItem(PRICE_CACHE_KEY, JSON.stringify(all));
         }
     } catch (err) {
-        // Keep any prices already on screen (live or cached) rather than
-        // replacing real data with nothing because of a network blip.
-        if (!state.mandiPrices) state.mandiPrices = null;
-        console.warn('CropWise mandi prices failed:', err);
+        console.warn('Planner prices failed:', err);
     }
-    renderPlan();
+    render();
+}
+
+/**
+ * Which price to do the profit maths with. One day's mandi price can spike far
+ * above what a farmer will really get, so an outlier is shown as context but is
+ * never used to promise a profit.
+ */
+function priceFor(crop) {
+    const live = state.prices?.map.get(crop.id) ?? null;
+    if (!live) return { value: crop.price, live: null, used: 'planning' };
+    const ratio = live / crop.price;
+    if (ratio > 1.6 || ratio < 0.6) {
+        return { value: crop.price, live, used: 'planning', outlier: true };
+    }
+    return { value: live, live, used: 'mandi' };
 }
 
 /* ------------------------------------------------------------------- plan */
 
-function renderPlan() {
-    const grid = document.getElementById('cwPlanGrid');
-    if (!grid) return;
-
-    const month = state.month;
-    const acres = Math.max(0.1, state.acres || 1);
-
-    // A fetch that succeeded in this visit is "fresh"; anything older is shown
-    // as the last published rate so nobody mistakes stale data for today's.
-    const priceFresh = state.mandiPrices && Date.now() - state.mandiAt < 30 * 60 * 1000;
-
-    const scored = CROPS.map((crop) => {
-        const priceLive = state.mandiPrices ? state.mandiPrices.prices.get(crop.id) : null;
-        const economics = cropEconomics(crop, acres, priceLive);
+function rank(month) {
+    return CROPS.map((crop) => {
+        const pricing = priceFor(crop);
+        const econ = cropEconomics(crop, state.acres, pricing.value);
         const { score, reasons } = scoreCrop(crop, month, state.weather);
-        return { crop, priceLive, economics, score, reasons };
+        return { crop, pricing, econ, score, reasons, inWindow: crop.sow.includes(month) };
     }).sort((a, b) => {
-        // Crops you can sow this month come first, best profit within that group.
-        const sowA = a.crop.sow.includes(month) ? 1 : 0;
-        const sowB = b.crop.sow.includes(month) ? 1 : 0;
-        if (sowA !== sowB) return sowB - sowA;
-        if (sowA === 1) return b.economics.goodProfit - a.economics.goodProfit;
-        // Out of season, rank by how close the sowing window is. Ranking these by
-        // profit alone would float a 12-month crop like banana to the top, which
-        // makes no sense for someone sowing this month.
+        if (a.inWindow !== b.inWindow) return a.inWindow ? -1 : 1;
+        if (a.inWindow) return b.econ.goodProfit - a.econ.goodProfit;
         if (b.score !== a.score) return b.score - a.score;
-        return b.economics.goodProfit - a.economics.goodProfit;
+        return b.econ.goodProfit - a.econ.goodProfit;
     });
+}
 
-    const sowing = scored.filter((s) => s.crop.sow.includes(month));
-    const summary = document.getElementById('cwMonthSummary');
-    if (summary) {
-        summary.textContent = sowing.length
-            ? `${sowing.length} of ${CROPS.length} crops can be sown in ${MONTHS[month - 1]}. Ranked by net profit per ${acres === 1 ? 'acre' : acres + ' acres'}, using a good season.`
-            : `No crop on this list is normally sown in ${MONTHS[month - 1]}. Below are the next windows and their economics.`;
+/** Weather advice written for one crop, in words a farmer can act on. */
+function adviceFor(crop, w, month) {
+    const out = [];
+    const inWindow = crop.sow.includes(month);
+    const next3 = w.days.slice(0, 3);
+    const rain3 = next3.reduce((a, d) => a + d.rain, 0);
+    const chance3 = Math.max(...next3.map((d) => d.chance || 0));
+    const wind3 = Math.max(...next3.map((d) => d.wind || 0));
+
+    if (inWindow) {
+        out.push(rain3 >= 15
+            ? { icon: 'fa-cloud-showers-heavy', tone: 'warn', head: 'Hold the sowing', text: `${rain3.toFixed(0)} mm of rain is expected in the next 3 days. Wait for it to pass so the seed is not washed out.` }
+            : { icon: 'fa-seedling', tone: 'good', head: 'Clear window to sow', text: `Only ${rain3.toFixed(0)} mm of rain in the next 3 days — good conditions to prepare the field and sow.` });
+    } else {
+        out.push({ icon: 'fa-calendar-xmark', tone: 'info', head: 'Not a sowing week', text: `${crop.name} is sown in ${crop.sow.map((m) => MONTHS[m - 1].slice(0, 3)).join(', ')}. Use this week to prepare the field, arrange seed and check water.` });
     }
 
-    grid.innerHTML = scored.map(({ crop, priceLive, economics, score, reasons }, i) => {
-        const inWindow = crop.sow.includes(month);
-        const sourceLabel = priceLive
-            ? `${priceFresh ? 'Mandi rate' : 'Last published rate'} · ${esc(state.mandiPrices.date)}`
-            : `Planning estimate · not live`;
-        return `
-        <article class="cw-crop-card${inWindow ? ' is-in-season' : ''}">
-            <header class="cw-crop-head">
-                <div>
-                    <span class="cw-crop-rank">#${i + 1}${inWindow ? ' · sow now' : ''}</span>
-                    <h3>${esc(crop.name)}</h3>
-                    <p class="cw-crop-local" lang="te">${esc(crop.local)}</p>
-                </div>
-                <div class="cw-crop-score" aria-label="Suitability ${score} out of 100">
-                    <span>${score}</span><small>/100</small>
-                </div>
-            </header>
+    if (crop.waterMm >= 1000) {
+        out.push(w.rain7 < 20
+            ? { icon: 'fa-droplet', tone: 'warn', head: 'Arrange water first', text: `${crop.name} needs about ${crop.waterMm} mm of water but only ${w.rain7.toFixed(0)} mm of rain is forecast this week. Do not sow without assured irrigation.` }
+            : { icon: 'fa-droplet', tone: 'good', head: 'Rain helps this crop', text: `${w.rain7.toFixed(0)} mm of rain is forecast this week, which covers part of the ${crop.waterMm} mm this crop needs.` });
+    } else if (crop.waterMm <= 350) {
+        out.push({ icon: 'fa-droplet', tone: 'good', head: 'Low water crop', text: `${w.rain7.toFixed(0)} mm of rain this week is enough; this crop needs only about ${crop.waterMm} mm in total.` });
+    } else {
+        out.push(w.rain7 < 10
+            ? { icon: 'fa-droplet', tone: 'warn', head: 'Plan an irrigation', text: `Only ${w.rain7.toFixed(0)} mm of rain is forecast. This crop needs about ${crop.waterMm} mm, so plan irrigation every 7–10 days.` }
+            : { icon: 'fa-droplet', tone: 'good', head: 'Water is on track', text: `${w.rain7.toFixed(0)} mm of rain is forecast this week — close to what this crop needs.` });
+    }
 
-            <dl class="cw-crop-facts">
-                <div><dt>Sow</dt><dd>${crop.sow.map((m) => MONTHS[m - 1].slice(0, 3)).join(', ')}</dd></div>
-                <div><dt>Harvest</dt><dd>${crop.harvest.map((m) => MONTHS[m - 1].slice(0, 3)).join(', ')}</dd></div>
-                <div><dt>Duration</dt><dd>${esc(crop.duration)}</dd></div>
-            </dl>
+    if (chance3 >= 60 || wind3 > 20) {
+        out.push({ icon: 'fa-spray-can', tone: 'warn', head: 'Do not spray', text: `Rain chance is ${chance3}% and wind up to ${Math.round(wind3)} km/h in the next 3 days. Spray would wash off or drift — wait.` });
+    } else {
+        out.push({ icon: 'fa-spray-can', tone: 'good', head: 'Spraying is safe', text: `Rain chance stays under ${chance3}% and wind under ${Math.round(wind3)} km/h — spray in the early morning or evening.` });
+    }
 
-            <div class="cw-crop-money">
-                <div class="cw-money-row">
-                    <span>Price used</span>
-                    <strong>${money(economics.pricePerQuintal)}<small>/quintal</small></strong>
-                    <em class="${priceLive ? 'is-live' : ''}">${sourceLabel}</em>
-                </div>
-                ${crop.msp ? `<div class="cw-money-row cw-money-msp"><span>MSP 2025–26</span><strong>${money(crop.msp)}<small>/quintal</small></strong><em>${economics.pricePerQuintal >= crop.msp ? 'above MSP' : 'below MSP'}</em></div>` : `<div class="cw-money-row cw-money-msp"><span>MSP</span><strong>None</strong><em>market price only</em></div>`}
-                <div class="cw-money-row"><span>Cost to grow</span><strong>${money(economics.cost)}</strong><em>per ${acres === 1 ? 'acre' : acres + ' acres'}</em></div>
-                <div class="cw-money-row cw-money-good"><span>Good year profit</span><strong>${money(economics.goodProfit)}</strong><em>${economics.goodMargin}% margin</em></div>
-                <div class="cw-money-row cw-money-poor"><span>Poor year profit</span><strong>${money(economics.poorProfit)}</strong><em>${economics.poorMargin}% margin</em></div>
-            </div>
+    if (w.tmax >= 38) {
+        out.push({ icon: 'fa-temperature-high', tone: 'warn', head: 'Heat stress', text: `Days reach ${Math.round(w.tmax)}°C. Water in the evening and use mulch to keep the soil cool.` });
+    } else if (w.tmin <= 8) {
+        out.push({ icon: 'fa-snowflake', tone: 'warn', head: 'Cold nights', text: `Nights near ${Math.round(w.tmin)}°C slow growth and can damage flowers. A light evening irrigation helps.` });
+    }
 
-            <div class="cw-crop-bar" aria-hidden="true">
-                <span class="cw-bar-cost" style="width:${Math.min(100, (economics.cost / Math.max(1, economics.goodRevenue)) * 100)}%"></span>
-            </div>
-            <p class="cw-crop-bar-key">Grey is what the crop costs; green is what is left. Revenue in a good year: ${money(economics.goodRevenue)}.</p>
+    if (w.soil != null && w.soil < 0.10) {
+        out.push({ icon: 'fa-water', tone: 'warn', head: 'Dry soil', text: `Soil moisture is only ${(w.soil * 100).toFixed(1)}% in the top 9 cm — the seed bed is dry, so water before sowing.` });
+    }
 
-            <ul class="cw-crop-why">
-                ${reasons.map((r) => `<li>${esc(r)}</li>`).join('')}
+    return out.slice(0, 4);
+}
+
+/* ----------------------------------------------------------------- render */
+
+function render() {
+    const host = document.getElementById('cwResult');
+    if (!host) return;
+
+    const month = state.month;
+    const monthName = MONTHS[month - 1];
+    const ranked = rank(month);
+    const best = ranked[0];
+
+    const label = document.getElementById('cwAnswer');
+    if (label) {
+        label.innerHTML = `Best crop to sow in <strong>${monthName}</strong> for <strong>${esc(state.region)}</strong>`;
+    }
+
+    const altTitle = document.getElementById('cwAltTitle');
+    if (altTitle) altTitle.textContent = `Other crops for ${monthName}`;
+
+    if (!best) {
+        host.innerHTML = '<p class="cw-loading">No crop data available.</p>';
+        return;
+    }
+
+    host.innerHTML = renderBest(best, month, ranked) + renderWeatherPanel(best);
+    renderAlternatives(ranked);
+}
+
+const tagReal = (date) => `<span class="cw-tag cw-tag-real" title="Live figure from today"><i class="fas fa-circle" aria-hidden="true"></i> real${date ? ' · ' + esc(niceDate(date)) : ''}</span>`;
+const tagEst = `<span class="cw-tag cw-tag-est" title="Government average, not your field">estimate</span>`;
+
+function renderBest(best, month, ranked) {
+    const { crop, econ, score, reasons, pricing, inWindow } = best;
+    const harvest = harvestWindow(crop, month);
+    const acresLabel = state.acres === 1 ? '1 acre' : `${state.acres} acres`;
+
+    // What the crop would earn at today's real mandi rate, shown next to the
+    // safe figure so nothing real is hidden from the farmer.
+    const liveEcon = pricing.live ? cropEconomics(crop, state.acres, pricing.live) : null;
+    const showLiveProfit = liveEcon && pricing.live !== econ.pricePerQuintal;
+
+    const mspLine = crop.msp
+        ? `<li><span>MSP 2025–26</span><strong>${money(crop.msp)}<small>/qtl</small></strong>${tagReal()}</li>`
+        : '<li><span>MSP</span><strong>None for this crop</strong></li>';
+
+    const samePrice = pricing.live && pricing.live === econ.pricePerQuintal;
+
+    const liveLine = pricing.live
+        ? `<li><span>Today’s mandi rate</span><strong>${money(pricing.live)}<small>/qtl</small></strong>${tagReal(state.prices?.date)}</li>`
+        : '';
+
+    // When today's rate is inside the normal range it is both the live price and
+    // the price we plan on, so show it once rather than twice under two labels.
+    const planLine = samePrice
+        ? ''
+        : `<li><span>${pricing.live ? 'We plan profit on' : 'Price we use'}</span><strong>${money(econ.pricePerQuintal)}<small>/qtl</small></strong>${tagEst}</li>`;
+
+    const liveProfit = showLiveProfit
+        ? `<p class="cw-profit-live">
+                At today’s rate of ${money(pricing.live)}/qtl: <strong>${money(liveEcon.goodProfit)}</strong>
+                <span class="cw-tag cw-tag-real">real price</span>
+            </p>`
+        : '';
+
+    const why = reasons.slice(0, 2).map((r) => ({ tone: r.tone, text: r.text }));
+    // A farmer wants to know why this one and not the others, so say it plainly.
+    const sowing = ranked.filter((r) => r.inWindow);
+    if (inWindow && sowing.length > 1) {
+        const others = sowing[0].econ.goodProfit > 0;
+        why.push({
+            tone: 'good',
+            text: others
+                ? `Highest profit of the ${sowing.length} crops you can sow in ${MONTHS[month - 1]}: ${money(econ.goodProfit)} on ${acresLabel}.`
+                : `One of ${sowing.length} crops you can sow in ${MONTHS[month - 1]}.`
+        });
+    }
+    const topReasons = why.slice(0, 3).map((r) => `<li class="cw-why-${r.tone}">${esc(r.text)}</li>`).join('');
+
+    const priceSrc = state.prices
+        ? `Mandi prices: ${esc(state.region)}, ${esc(niceDate(state.prices.date))} · <a href="https://www.data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi" target="_blank" rel="noopener noreferrer">Agmarknet</a>`
+        : 'The mandi feed is unavailable right now, so this uses the normal planning price.';
+
+    return `
+    <article class="cw-hero">
+        <div class="cw-hero-left">
+            <span class="cw-hero-tag">${inWindow
+                ? '<i class="fas fa-star" aria-hidden="true"></i> Best match this month'
+                : '<i class="fas fa-clock" aria-hidden="true"></i> Next best option'}</span>
+            <h2 class="cw-hero-name"><span aria-hidden="true">${crop.emoji}</span> ${esc(crop.name)}</h2>
+            <p class="cw-hero-local">${esc(crop.local)}</p>
+
+            <ul class="cw-hero-why">${topReasons}</ul>
+
+            <ul class="cw-hero-facts">
+                <li><span>Sow in</span><strong>${crop.sow.map((m) => MONTHS[m - 1]).join(', ')}</strong></li>
+                <li><span>Harvest</span><strong>${harvest.range}</strong></li>
+                <li><span>Crop period</span><strong>${esc(crop.duration)}</strong></li>
+                <li><span>Water needed</span><strong>${crop.waterMm} mm${crop.waterMm >= 1000 ? ' (high)' : crop.waterMm <= 350 ? ' (low)' : ''}</strong></li>
+                <li><span>Soil</span><strong>${esc(crop.soil)}</strong></li>
+                <li><span>Match score</span><strong>${score} / 100</strong></li>
             </ul>
 
-            <details class="cw-crop-more">
-                <summary>Water, soil, risks and cost split</summary>
-                <ul class="cw-crop-detail">
-                    <li><strong>Water</strong> ${esc(crop.water)}</li>
-                    <li><strong>Soil</strong> ${esc(crop.soil)}</li>
+            <details class="cw-hero-more">
+                <summary>Risks to watch, a farming tip, and the cost split</summary>
+                <ul class="cw-risk-list">
                     <li><strong>Watch for</strong> ${crop.risks.map(esc).join('; ')}</li>
                     <li><strong>Tip</strong> ${esc(crop.tip)}</li>
                 </ul>
                 <table class="cw-cost-table">
-                    <caption>Where the money goes, per acre</caption>
+                    <caption>Cost per acre</caption>
                     <tbody>
                         <tr><th>Seed</th><td>${money(crop.costs.seed)}</td></tr>
                         <tr><th>Fertiliser</th><td>${money(crop.costs.fertiliser)}</td></tr>
@@ -435,91 +428,243 @@ function renderPlan() {
                     </tbody>
                 </table>
             </details>
+        </div>
+
+        <div class="cw-hero-right">
+            <div class="cw-profit-card">
+                <p class="cw-profit-label">Profit you can plan on · ${acresLabel}</p>
+                <p class="cw-profit-big">${money(econ.goodProfit)}</p>
+                <p class="cw-profit-sub">at ${money(econ.pricePerQuintal)}/qtl in a good year · ${econ.goodMargin}% margin</p>
+                <p class="cw-profit-poor">In a poor year: <strong>${money(econ.poorProfit)}</strong> (${econ.poorMargin}%)</p>
+                ${liveProfit}
+            </div>
+
+            <ul class="cw-money-list">
+                ${liveLine}
+                ${planLine}
+                ${mspLine}
+                <li><span>Cost to grow</span><strong>${money(econ.cost)}</strong>${tagEst}</li>
+                <li><span>Sale value, good year</span><strong>${money(econ.goodRevenue)}</strong></li>
+                <li><span>Sale value, poor year</span><strong>${money(econ.poorRevenue)}</strong></li>
+            </ul>
+
+            <ul class="cw-legend">
+                <li><span class="cw-tag cw-tag-real">real</span> today’s government market data</li>
+                <li><span class="cw-tag cw-tag-est">estimate</span> old government average, not your field</li>
+            </ul>
+            <p class="cw-note cw-note-src">${priceSrc}</p>
+            <p class="cw-note"><i class="fas fa-circle-info" aria-hidden="true"></i> You harvest in ${harvest.range}. The price that day will be different from today’s — that is why we plan on the average, not on a good day.</p>
+        </div>
+    </article>`;
+}
+
+function renderWeatherPanel(best) {
+    const w = state.weather;
+    const crop = best.crop;
+
+    if (!w) {
+        return `
+        <article class="cw-weather" id="cwWeatherPanel">
+            <div class="cw-weather-head">
+                <h3><i class="fas fa-cloud-sun" aria-hidden="true"></i> Weather for your ${esc(crop.name)}</h3>
+                <button type="button" class="cw-weather-refresh" data-cw-weather-refresh><i class="fas fa-rotate" aria-hidden="true"></i> Try again</button>
+            </div>
+            <p class="cw-loading">Could not load the forecast. Check your connection and try again.</p>
         </article>`;
+    }
+
+    const advice = adviceFor(crop, w, state.month);
+    const days = w.days.slice(0, 5).map((d, i) => {
+        const date = new Date(`${d.iso}T12:00:00`);
+        const dayLabel = i === 0 ? 'Today' : date.toLocaleDateString('en-IN', { weekday: 'short' });
+        return `<li class="cw-day${d.rain >= 2 ? ' is-wet' : ''}">
+            <span class="cw-day-name">${dayLabel}</span>
+            <i class="fas ${weatherIcon(d.code)} cw-day-icon" title="${esc(WEATHER_CODES[d.code] || '')}" aria-hidden="true"></i>
+            <span class="cw-day-temp">${Math.round(d.tmax)}°<small>/${Math.round(d.tmin)}°</small></span>
+            <span class="cw-day-rain">${d.rain >= 0.1 ? d.rain.toFixed(1) + ' mm' : 'no rain'}</span>
+        </li>`;
     }).join('');
 
-    const priceNote = document.getElementById('cwPriceNote');
-    if (priceNote) {
-        if (state.mandiPrices && state.mandiPrices.prices.size) {
-            const which = priceFresh ? 'the latest published' : 'the last published';
-            priceNote.innerHTML = `<i class="fas fa-circle-check" aria-hidden="true"></i> Prices marked “Mandi rate” are ${which} median modal price for <strong>${esc(state.mandiState)}</strong> on ${esc(state.mandiPrices.date)}, matched on ${state.mandiPrices.prices.size} crops. Others are planning estimates. Source: Agmarknet via <a href="https://www.data.gov.in/resource/current-daily-price-various-commodities-various-markets-mandi" target="_blank" rel="noopener noreferrer">data.gov.in</a>.
-                That is today's rate — a crop you harvest in several months will sell at whatever the market pays then, so treat it as a guide, not a promise.`;
-        } else {
-            priceNote.innerHTML = `<i class="fas fa-circle-info" aria-hidden="true"></i> The mandi price feed could not be reached for ${esc(state.mandiState)} just now, so every price below is a planning estimate. Try another state or refresh in a few minutes.`;
-        }
+    const updated = new Date(state.weatherAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+
+    return `
+    <article class="cw-weather" id="cwWeatherPanel">
+        <div class="cw-weather-head">
+            <div>
+                <h3><i class="fas fa-cloud-sun" aria-hidden="true"></i> Weather for your ${esc(crop.name)}</h3>
+                <p class="cw-weather-place"><i class="fas fa-location-dot" aria-hidden="true"></i> ${esc(w.place)} · updated ${updated}</p>
+            </div>
+            <button type="button" class="cw-weather-refresh" data-cw-weather-refresh><i class="fas fa-rotate" aria-hidden="true"></i> Refresh</button>
+        </div>
+
+        <div class="cw-weather-body">
+            <div class="cw-now">
+                <p class="cw-now-temp">${Math.round(w.tnow)}°<span>${esc(WEATHER_CODES[w.code] || '')}</span></p>
+                <ul class="cw-now-facts">
+                    <li><i class="fas fa-droplet" aria-hidden="true"></i> ${w.humidity}% humidity</li>
+                    <li><i class="fas fa-cloud-rain" aria-hidden="true"></i> ${w.rain7.toFixed(1)} mm in 7 days</li>
+                    <li><i class="fas fa-temperature-half" aria-hidden="true"></i> ${Math.round(w.tmin)}° to ${Math.round(w.tmax)}°</li>
+                    ${w.soil != null ? `<li><i class="fas fa-seedling" aria-hidden="true"></i> Soil moisture ${(w.soil * 100).toFixed(1)}%</li>` : ''}
+                </ul>
+            </div>
+            <ul class="cw-days">${days}</ul>
+        </div>
+
+        <ul class="cw-advice">
+            ${advice.map((a) => `
+                <li class="cw-advice-${a.tone}">
+                    <i class="fas ${a.icon}" aria-hidden="true"></i>
+                    <div><strong>${esc(a.head)}</strong><p>${esc(a.text)}</p></div>
+                </li>`).join('')}
+        </ul>
+
+        <p class="cw-weather-src">Forecast from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> for ${esc(w.place)}</p>
+    </article>`;
+}
+
+function renderAlternatives(ranked) {
+    const list = document.getElementById('cwAltList');
+    const toggle = document.getElementById('cwAltToggle');
+    if (!list) return;
+
+    const others = ranked.slice(1);
+    const shown = state.showAll ? others : others.slice(0, 3);
+
+    // Money is shown only for crops that can actually go in the ground this
+    // month. Listing a bigger profit against a crop that cannot be sown now is
+    // exactly what made the old version confusing.
+    list.innerHTML = shown.map(({ crop, econ, inWindow }) => `
+        <li class="cw-alt-item${inWindow ? ' is-in-season' : ''}">
+            <span class="cw-alt-emoji" aria-hidden="true">${crop.emoji}</span>
+            <div class="cw-alt-main">
+                <strong>${esc(crop.name)}</strong>
+                <small>${inWindow
+                    ? `You can sow it now · harvest ${harvestWindow(crop, state.month).range}`
+                    : `Not this month · sow in ${crop.sow.map((m) => MONTHS[m - 1].slice(0, 3)).join(', ')}`}</small>
+            </div>
+            ${inWindow
+                ? `<div class="cw-alt-money">
+                <strong>${money(econ.goodProfit)}</strong>
+                <small>good year · net</small>
+            </div>`
+                : '<div class="cw-alt-money cw-alt-later"><i class="fas fa-clock" aria-hidden="true"></i></div>'}
+        </li>`).join('');
+
+    if (toggle) {
+        toggle.hidden = others.length <= 3;
+        toggle.textContent = state.showAll ? 'Show fewer crops' : `Show all ${others.length} other crops`;
     }
 }
 
 /* ------------------------------------------------------------------ setup */
 
-function bindControls() {
+function bind() {
     const monthSelect = document.getElementById('cwMonth');
-    if (monthSelect) {
+    if (monthSelect && !monthSelect.options.length) {
         monthSelect.innerHTML = MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
         monthSelect.value = String(state.month);
         monthSelect.addEventListener('change', () => {
             state.month = Number(monthSelect.value);
-            renderPlan();
+            state.showAll = false;
+            render();
+        });
+    }
+
+    const stateSelect = document.getElementById('cwState');
+    if (stateSelect && !stateSelect.options.length) {
+        stateSelect.innerHTML = STATES.map((s) => `<option value="${s.name}">${s.name}</option>`).join('')
+            + '<option value="__device">Use my location</option>';
+        stateSelect.value = state.region;
+        stateSelect.addEventListener('change', async () => {
+            if (stateSelect.value === '__device') {
+                const got = await locate();
+                if (!got) {
+                    stateSelect.value = state.region;
+                    return;
+                }
+                state.usingDevice = true;
+            } else {
+                state.region = stateSelect.value;
+                state.usingDevice = false;
+            }
+            state.showAll = false;
+            render();
+            await Promise.all([loadWeather(), loadPrices()]);
         });
     }
 
     const acresInput = document.getElementById('cwAcres');
     if (acresInput) {
         acresInput.value = String(state.acres);
-        const onAcreChange = () => {
+        const update = () => {
             const v = parseFloat(acresInput.value);
             state.acres = Number.isFinite(v) && v > 0 ? Math.min(v, 1000) : 1;
-            renderPlan();
+            render();
         };
-        acresInput.addEventListener('input', onAcreChange);
+        acresInput.addEventListener('input', update);
         document.querySelectorAll('[data-cw-acre]').forEach((btn) => {
             btn.addEventListener('click', () => {
                 acresInput.value = btn.dataset.cwAcre;
-                onAcreChange();
+                update();
             });
         });
     }
 
-    const stateSelect = document.getElementById('cwMandiState');
-    if (stateSelect && !stateSelect.options.length) {
-        stateSelect.innerHTML = MANDI_STATES.map((s) => `<option>${s}</option>`).join('');
-        stateSelect.value = state.mandiState;
-        stateSelect.addEventListener('change', async () => {
-            state.mandiState = stateSelect.value;
-            const grid = document.getElementById('cwPlanGrid');
-            if (grid) grid.classList.add('is-loading');
-            await loadMandiPrices();
-            if (grid) grid.classList.remove('is-loading');
+    const toggle = document.getElementById('cwAltToggle');
+    if (toggle) {
+        toggle.addEventListener('click', () => {
+            state.showAll = !state.showAll;
+            render();
         });
     }
 
-    const refresh = document.getElementById('cwWeatherRefresh');
-    if (refresh) refresh.addEventListener('click', () => loadWeather());
+    // The weather panel is rebuilt with each crop, so its button is delegated.
+    document.addEventListener('click', (e) => {
+        if (e.target.closest && e.target.closest('[data-cw-weather-refresh]')) {
+            state.weatherAt = 0;
+            loadWeather();
+        }
+    });
 }
 
-/**
- * Called by showSection() every time the section opens. Weather is refreshed
- * when it is older than ten minutes, never on every click.
- */
+async function locate() {
+    const pos = await new Promise((resolve) => {
+        if (!navigator.geolocation) return resolve(null);
+        const timer = setTimeout(() => resolve(null), 8000);
+        navigator.geolocation.getCurrentPosition(
+            (p) => { clearTimeout(timer); resolve(p); },
+            () => { clearTimeout(timer); resolve(null); },
+            { timeout: 7000, maximumAge: 30 * 60 * 1000 }
+        );
+    });
+    if (!pos) return false;
+    state.deviceCoords = {
+        lat: pos.coords.latitude.toFixed(3),
+        lon: pos.coords.longitude.toFixed(3),
+        label: 'Your location'
+    };
+    return true;
+}
+
 export async function initCropPlanner() {
     if (!state.ready) {
-        bindControls();
+        bind();
         state.ready = true;
     }
-    renderPlan();
+    render();
 
-    const stale = !state.weather || Date.now() - state.weatherAt > REFRESH_MS;
-    if (stale) loadWeather();
+    if (!state.weather || Date.now() - state.weatherAt > REFRESH_MS) loadWeather();
 
-    if (!state.mandiPrices || Date.now() - state.mandiAt > REFRESH_MS) {
-        loadMandiPrices();
-    } else {
-        renderPlan();
-    }
+    if (!state.prices || Date.now() - state.pricesAt > REFRESH_MS) loadPrices();
+    else render();
 
-    if (!state.weatherTimer) {
-        state.weatherTimer = setInterval(() => {
-            if (document.visibilityState === 'visible') loadWeather();
+    if (!state.timer) {
+        state.timer = setInterval(() => {
+            if (document.visibilityState === 'visible' && document.getElementById('cwResult')) {
+                state.weatherAt = 0;
+                loadWeather();
+                if (Date.now() - state.pricesAt > REFRESH_MS) loadPrices();
+            }
         }, REFRESH_MS);
     }
 }
