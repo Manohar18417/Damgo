@@ -786,6 +786,459 @@ h6 {
   border-radius: 9px;
 }
 
+/* DAMGO Academy lessons */
+
+#videos-section .videos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+#videos-section .video-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--rd-line);
+  border-radius: 16px;
+  background: var(--rd-white);
+  box-shadow: var(--rd-shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#videos-section .video-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px rgba(22, 33, 26, 0.12);
+}
+
+#videos-section .video-thumbnail {
+  position: relative;
+  margin: 0;
+  border-radius: 0;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  background: var(--rd-sand-100);
+}
+
+#videos-section .video-thumbnail img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.video-lesson-time {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--rd-ink-900);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.video-lesson-time i {
+  color: var(--rd-green-700);
+  font-size: 0.62rem;
+}
+
+#videos-section .video-card h3 {
+  margin: 1.05rem 1.15rem 0.35rem;
+  color: var(--rd-ink-900);
+  font-family: 'Sora', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.32;
+  letter-spacing: -0.03em;
+}
+
+#videos-section .video-card p {
+  margin: 0 1.15rem 1.05rem;
+  color: var(--rd-ink-500);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+#videos-section .video-watch-btn {
+  margin: auto 1.15rem 1.2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  border: 1px solid var(--rd-green-700);
+  border-radius: 9px;
+  background: var(--rd-white);
+  color: var(--rd-green-700);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+#videos-section .video-watch-btn:hover {
+  background: var(--rd-green-700);
+  color: #fff;
+}
+
+.academy-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding: 1.1rem 1.3rem;
+  border: 1px solid var(--rd-line);
+  border-radius: 14px;
+  background: var(--rd-sand-50);
+}
+
+.academy-footer p {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  color: var(--rd-ink-500);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.academy-footer p i {
+  margin-top: 0.18rem;
+  color: var(--rd-green-600);
+}
+
+.academy-wa-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1.05rem;
+  border-radius: 9px;
+  background: var(--rd-green-700);
+  color: #fff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.academy-wa-link:hover {
+  background: var(--rd-green-800);
+}
+
+@media (max-width: 960px) {
+  #videos-section .videos-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  #videos-section .videos-grid {
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+  }
+
+  .academy-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Agri Store catalogue */#buy-products-section .products-grid.shop-products-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.shop-toolbar {
+  border: 1px solid var(--rd-line);
+  border-radius: 16px;
+  background: var(--rd-white);
+  box-shadow: var(--rd-shadow-sm);
+  backdrop-filter: none;
+}
+
+/* Product cards: image first, then category, price, name and note */
+
+.shop-product-card {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--rd-line);
+  border-radius: 16px;
+  background: var(--rd-white);
+  box-shadow: var(--rd-shadow-sm);
+}
+
+.shop-product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px rgba(22, 33, 26, 0.12);
+}
+
+.shop-product-image {
+  height: auto;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  aspect-ratio: 16 / 11;
+  background: var(--rd-sand-100);
+}
+
+.shop-product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.shop-card-body {
+  padding: 1.1rem 1.15rem 1.2rem;
+}
+
+.shop-category {
+  margin-bottom: 0.35rem;
+  color: var(--rd-green-700);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+}
+
+.shop-price-row {
+  margin: 0 0 0.35rem;
+}
+
+.shop-price-row .price {
+  color: var(--rd-green-700);
+  font-family: 'Sora', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.shop-price-row .price span {
+  color: var(--rd-ink-500);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.shop-product-card h3 {
+  min-height: 0;
+  margin: 0 0 0.35rem;
+  color: var(--rd-ink-900);
+  font-family: 'Sora', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+}
+
+.shop-product-summary {
+  margin: 0 0 1rem;
+  color: var(--rd-ink-500);
+  font-size: 0.88rem;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.shop-card-actions {
+  grid-template-columns: 1fr;
+}
+
+.shop-add-btn.shop-card-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border: 1px solid var(--rd-green-700);
+  border-radius: 9px;
+  background: var(--rd-green-700);
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.shop-add-btn.shop-card-add:hover {
+  background: var(--rd-green-800);
+}
+
+.shop-add-btn.shop-card-add.is-added {
+  background: var(--rd-green-900);
+}
+
+.shop-store-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 1.1rem 0 0;
+  font-size: 0.76rem;
+}
+
+.product-dialog {
+  border-radius: 20px;
+  box-shadow: 0 30px 80px rgba(8, 38, 26, 0.32);
+}
+
+.product-dialog-inner {
+  border-radius: 20px;
+}
+
+.product-dialog-body {
+  display: flex;
+  flex-direction: column;
+  padding: 2rem 1.8rem 1.7rem;
+}
+
+.product-dialog-body h2 {
+  margin: 0.25rem 0 0.5rem;
+  color: var(--rd-ink-900);
+  font-family: 'Sora', sans-serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+}
+
+.product-dialog-price {
+  margin: 0 0 0.85rem;
+  color: var(--rd-green-700);
+  font-family: 'Sora', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.product-dialog-price span {
+  color: var(--rd-ink-500);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.product-dialog-description {
+  margin: 0 0 1rem;
+  color: var(--rd-ink-500);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.product-dialog-benefits {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0 0 1.2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.product-dialog-benefits li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  color: var(--rd-ink-900);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.product-dialog-benefits i {
+  margin-top: 0.22rem;
+  color: var(--rd-green-600);
+  font-size: 0.7rem;
+}
+
+.product-dialog-qty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--rd-line);
+  color: var(--rd-ink-500);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.product-dialog-qty .cart-qty button {
+  min-height: 40px;
+}
+
+.product-dialog-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+  margin-top: 0.9rem;
+}
+
+.product-dialog-actions .shop-view-btn,
+.product-dialog-actions .shop-add-btn {
+  min-height: 46px;
+  font-size: 0.86rem;
+}
+
+@media (max-width: 960px) {
+  #buy-products-section .products-grid.shop-products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  #buy-products-section .products-grid.shop-products-grid {
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+  }
+
+  .product-dialog-inner {
+    grid-template-columns: 1fr;
+    max-height: calc(100dvh - 1.5rem);
+  }
+
+  .product-dialog {
+    width: calc(100vw - 1.25rem);
+    max-height: calc(100dvh - 1.5rem);
+  }
+
+  .product-dialog-media,
+  .product-dialog-media img {
+    min-height: 0;
+    height: 200px;
+  }
+
+  .product-dialog-body {
+    padding: 1.3rem 1.15rem 1.25rem;
+  }
+
+  .product-dialog-close {
+    top: 10px;
+    right: 10px;
+    border-color: rgba(255, 255, 255, 0.6);
+  }
+
+  .shop-filters {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.2rem;
+    scrollbar-width: none;
+  }
+
+  .shop-filters::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Footer */
 
 .rd-footer {

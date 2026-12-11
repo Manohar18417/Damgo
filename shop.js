@@ -40,8 +40,57 @@ const SHOP_PRODUCTS = [
   short: 'Professional tool kit',
   description: 'A practical set of farming tools for everyday field and garden work. The kit is packed as one set so you have the common tools ready when you need them.',
   benefits: ['Useful everyday field tools', 'Supplied as one complete set', 'Sturdy working construction']
+ },
+ {
+  id: 'vermicompost-booster',
+  name: 'Vermicompost Booster',
+  category: 'Soil Health',
+  price: 350,
+  unit: '25 kg',
+  image: '/products/vermicompost.jpg',
+  badge: 'Organic',
+  short: 'Nutrient-rich organic compost',
+  description: 'Vermicompost made from fully decomposed organic matter that improves soil structure and adds slow-release nutrients. Mix it into the soil or top-dress around the root zone.',
+  benefits: ['25 kg bag of organic compost', 'Improves soil structure and water holding', 'Suitable for vegetables, fruits and field crops']
+ },
+ {
+  id: 'drip-irrigation-kit',
+  name: 'Drip Irrigation Starter Set',
+  category: 'Irrigation',
+  price: 2400,
+  unit: 'kit',
+  image: '/products/drip-kit.jpg',
+  badge: 'Water saving',
+  short: 'Drippers and connectors for about a quarter acre',
+  description: 'A starter set for laying a drip line on roughly a quarter acre. Includes the basic drippers and connectors; the layout is planned the same way as the drip guide in the Academy.',
+  benefits: ['Covers about a quarter acre', 'Includes drippers and connectors', 'Cuts evaporation losses compared with flood irrigation']
+ },
+ {
+  id: 'seedling-nursery-trays',
+  name: 'Seedling Nursery Trays',
+  category: 'Seeds',
+  price: 180,
+  unit: 'pack of 5',
+  image: '/products/nursery-trays.jpg',
+  badge: 'Nursery',
+  short: 'Sturdy trays for healthy transplants',
+  description: 'Reusable cell trays for raising healthy vegetable and flower transplants before moving them to the field. Clean them between batches to reduce damping-off.',
+  benefits: ['Pack of 5 reusable trays', 'Even germination in every cell', 'Easy to transplant without root damage']
  }
 ];
+
+// Catalog category filter chips; keep this list beside the products so both stay in step.
+const SHOP_CATEGORIES = ['All', 'Seeds', 'Crop Care', 'Soil Health', 'Irrigation', 'Tools'];
+
+// Products opened on their own get a short, later-aligned line like the store listings.
+const SHOP_MINOR_NOTES = {
+ 'organic-bio-pesticide': 'Safe for beneficial insects',
+ 'premium-hybrid-seeds': 'Strong germination rates',
+ 'smart-farming-tools': 'For daily field and orchard work',
+ 'vermicompost-booster': 'Rebuilds soil health',
+ 'drip-irrigation-kit': 'Covers about a quarter acre',
+ 'seedling-nursery-trays': 'For healthy transplants at home'
+};
 
 let shopInitialized = false;
 let shopNotify = null;
@@ -69,13 +118,16 @@ export function initializeShop(showNotification) {
  shopCart = readCart();
  updateCartBadges();
  bindShopEvents();
+ renderShopFilters();
+ renderProductGrid();
 }
 
 function bindShopEvents() {
+ document.addEventListener('click', handleShopClick);
+
  const search = document.getElementById('shopSearch');
  if (search) {
-  search.addEventListener('input', function (event) {
-   shopQuery = event.target.value || '';
+  search.addEventListener('input', function () {
    renderProductGrid();
   });
  }
@@ -90,8 +142,6 @@ function bindShopEvents() {
    renderProductGrid();
   });
  }
-
- document.addEventListener('click', handleShopClick);
 
  const productDialog = document.getElementById('productDialog');
  if (productDialog) {
@@ -147,9 +197,28 @@ function handleShopClick(event) {
  }
 }
 
+function renderShopFilters() {
+ const filters = document.getElementById('shopFilters');
+ if (!filters) return;
+ filters.textContent = '';
+ SHOP_CATEGORIES.forEach(function (category) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'shop-filter';
+  button.setAttribute('data-category', category);
+  button.textContent = category;
+  if (category === shopCategory) button.classList.add('active');
+  filters.appendChild(button);
+ });
+}
+
 function renderProductGrid() {
  const grid = document.getElementById('shopProductGrid');
  if (!grid) return;
+
+ // The search box and filter chips are static markup, so read their live state first.
+ const searchBox = document.getElementById('shopSearch');
+ if (searchBox) shopQuery = searchBox.value || '';
 
  const query = shopQuery.trim().toLowerCase();
  const filtered = SHOP_PRODUCTS.filter(function (product) {
@@ -180,15 +249,16 @@ function productCardHtml(product) {
   '</div>' +
   '<div class="shop-card-body">' +
    '<span class="shop-category">' + escapeHtml(product.category) + '</span>' +
-   '<h3>' + escapeHtml(product.name) + '</h3>' +
-   '<p class="shop-product-summary">' + escapeHtml(product.short) + '</p>' +
    '<div class="shop-price-row">' +
     '<p class="price">' + money(product.price) + ' <span>/ ' + escapeHtml(product.unit) + '</span></p>' +
     (inCart ? '<span class="shop-in-cart">' + inCart + ' in cart</span>' : '') +
    '</div>' +
+   '<h3>' + escapeHtml(product.name) + '</h3>' +
+   '<p class="shop-product-summary">' + escapeHtml(product.short) + '</p>' +
    '<div class="shop-card-actions">' +
-    '<button type="button" class="shop-view-btn" data-shop-view="' + product.id + '">Details</button>' +
-    '<button type="button" class="buy-btn shop-add-btn" data-shop-add="' + product.id + '"><i class="fas fa-cart-plus" aria-hidden="true"></i> Add</button>' +
+    '<button type="button" class="shop-add-btn shop-card-add" data-shop-view="' + product.id + '">' +
+     '<i class="fas fa-cart-plus" aria-hidden="true"></i> Add to order' +
+    '</button>' +
    '</div>' +
   '</div>' +
  '</article>';

@@ -481,6 +481,24 @@ const videoLibrary = {
         title: 'Integrated Natural Organic Farming System',
         description: 'A farmer-led look at how natural inputs, soil care and mixed planting can build a productive organic farm.',
         kicker: 'Organic farming · Farmer story'
+    },
+    scouting: {
+        youtubeId: 'nJkEKOBGabc',
+        title: 'Scouting for Pests and Diseases on Crops',
+        description: 'Holland Greentech shows how to walk a crop and check leaves, stems and fruit for early signs of pests and disease, so a problem is caught while it can still be treated cheaply.',
+        kicker: 'Pest scouting · Field walk'
+    },
+    postharvest: {
+        youtubeId: 'l0Yh3H5bBxA',
+        title: 'Drying Grain after Harvest',
+        description: 'Why grain must be dried properly after threshing, and how a drying setup protects quality so the produce keeps its weight and fetches a better mandi price.',
+        kicker: 'Post-harvest · Grain drying'
+    },
+    nursery: {
+        youtubeId: 'pmTX8m5IB5s',
+        title: 'Raising Vegetable Seedlings in Nursery Trays',
+        description: 'A practical nursery walkthrough — filling trays, sowing, watering and caring for seedlings so strong transplants go into the main field at the right time.',
+        kicker: 'Nursery · Tray seedling raising'
     }
 };
 
