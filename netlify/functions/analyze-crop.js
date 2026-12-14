@@ -2,7 +2,7 @@
 //
 // The browser sends the uploaded photo (as a data URL) plus optional crop/context.
 // This function calls Gemini with a strict prompt and returns structured JSON.
-// The API key is read ONLY from the environment (GEMINI_API_KEY) and never
+// The API key is read ONLY from the environment (env var "Damgoo") and never
 // reaches the browser.
 
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
@@ -107,9 +107,9 @@ exports.handler = async function (event) {
         return jsonResponse(405, { error: 'Method not allowed. Use POST.' });
     }
 
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = process.env.Damgoo || process.env.GEMINI_API_KEY;
     if (!apiKey) {
-        return jsonResponse(500, { error: 'Crop analysis is not configured. GEMINI_API_KEY is missing.' });
+        return jsonResponse(500, { error: 'Crop analysis is not configured. The "Damgoo" environment variable is missing.' });
     }
 
     let payload;
