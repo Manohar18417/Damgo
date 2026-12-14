@@ -175,13 +175,20 @@ exports.handler = async function (event) {
 
     if (!geminiResponse.ok) {
         const status = geminiResponse.status;
+        let upstreamDetail = '';
+        try {
+            const bodyText = await geminiResponse.text();
+            upstreamDetail = bodyText.slice(0, 500);
+        } catch (error) { /* ignore */ }
+        const debug = event && event.queryStringParameters && event.queryStringParameters.debug === '1';
+        const debugInfo = debug ? { upstreamStatus: status, upstream: upstreamDetail } : {};
         if (status === 400 || status === 403) {
-            return jsonResponse(502, { error: 'The analysis service rejected the request. Please try again.' });
+            return jsonResponse(502, Object.assign({ error: 'The analysis service rejected the request. Please try again.' }, debugInfo));
         }
         if (status === 429) {
-            return jsonResponse(429, { error: 'Too many requests right now. Please wait a moment and try again.' });
+            return jsonResponse(429, Object.assign({ error: 'Too many requests right now. Please wait a moment and try again.' }, debugInfo));
         }
-        return jsonResponse(502, { error: 'The analysis service is unavailable. Please try again shortly.' });
+        return jsonResponse(502, Object.assign({ error: 'The analysis service is unavailable. Please try again shortly.' }, debugInfo));
     }
 
     let data;
