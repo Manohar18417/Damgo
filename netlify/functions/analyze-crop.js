@@ -5,7 +5,9 @@
 // The API key is read ONLY from the environment (env var "Damgoo") and never
 // reaches the browser.
 
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+// If the configured model is retired, try these in order before giving up.
+const MODEL_FALLBACKS = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-flash-latest'];
 const GEMINI_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MAX_IMAGE_BYTES = 6 * 1024 * 1024; // ~6 MB after base64 decode guard
 
@@ -155,22 +157,49 @@ exports.handler = async function (event) {
         }
     };
 
-    let geminiResponse;
-    try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 25000);
-        geminiResponse = await fetch(
-            GEMINI_ENDPOINT + '/' + GEMINI_MODEL + ':generateContent?key=' + encodeURIComponent(apiKey),
-            {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(requestBody),
-                signal: controller.signal
+    // Build the ordered list of models to try: the configured one first, then fallbacks.
+    const modelsToTry = [GEMINI_MODEL].concat(MODEL_FALLBACKS).filter(function (model, index, arr) {
+        return model && arr.indexOf(model) === index;
+    });
+
+    let geminiResponse = null;
+    let lastErrorBody = '';
+    let lastStatus = 0;
+    for (let modelIndex = 0; modelIndex < modelsToTry.length; modelIndex += 1) {
+        const model = modelsToTry[modelIndex];
+        try {
+            const controller = new AbortController();
+            const timer = setTimeout(function () { controller.abort(); }, 25000);
+            const response = await fetch(
+                GEMINI_ENDPOINT + '/' + model + ':generateContent?key=' + encodeURIComponent(apiKey),
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestBody),
+                    signal: controller.signal
+                }
+            );
+            clearTimeout(timer);
+            if (response.status === 404) {
+                // Model retired/unknown for this key — try the next one.
+                try { lastErrorBody = (await response.text()).slice(0, 500); } catch (error) { lastErrorBody = ''; }
+                lastStatus = 404;
+                geminiResponse = null;
+                continue;
             }
-        );
-        clearTimeout(timer);
-    } catch (error) {
-        return jsonResponse(502, { error: 'Could not reach the analysis service. Please try again.' });
+            geminiResponse = response;
+            break;
+        } catch (error) {
+            return jsonResponse(502, { error: 'Could not reach the analysis service. Please try again.' });
+        }
+    }
+
+    if (!geminiResponse) {
+        const debug = event && event.queryStringParameters && event.queryStringParameters.debug === '1';
+        return jsonResponse(502, Object.assign(
+            { error: 'The analysis service model is unavailable. Please try again shortly.' },
+            debug ? { upstreamStatus: lastStatus, upstream: lastErrorBody, modelsTried: modelsToTry } : {}
+        ));
     }
 
     if (!geminiResponse.ok) {
