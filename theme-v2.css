@@ -107,6 +107,34 @@ h1, h2, h3, h4, h5, h6 {
   color: #fff;
   background: rgba(255, 255, 255, 0.12);
 }
+/* Brand wordmark must stay visible on the dark-green header */
+.nav-brand, .nav-brand .brand-name, .brand-name {
+  color: #ffffff !important;
+  text-shadow: none !important;
+  font-family: 'Sora', 'Inter', sans-serif !important;
+}
+.nav-brand .logo-mark {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+}
+
+/* On mobile the nav collapses into a WHITE dropdown panel — keep its links
+   dark so they stay readable there (override the white desktop color). */
+@media (max-width: 980px) {
+  .header .nav-menu {
+    background: #ffffff !important;
+    border-radius: 0 0 14px 14px;
+  }
+  .header .nav-link,
+  .header .nav-link:hover,
+  .header .nav-link.active {
+    color: var(--earth-900) !important;
+  }
+  .header .nav-link:hover,
+  .header .nav-link.active {
+    background: var(--brand-50) !important;
+    color: var(--brand-700) !important;
+  }
+}
 .login-btn {
   background: var(--accent-500);
   color: #1b1d1a;
