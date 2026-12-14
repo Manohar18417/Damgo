@@ -25,3 +25,8 @@ dist-ssr
 # Saved enquiries, supplier requests and orders
 /data/enquiries
 .env
+_preview*.png
+_old_home.png
+_compare.png
+_sec_*.png
+_dom.html
