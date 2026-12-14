@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="redesign.css">
     <link rel="stylesheet" href="crop-planner.css">
     <link rel="stylesheet" href="cropwise.css">
+    <link rel="stylesheet" href="theme-v2.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&family=Fraunces:wght@600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <meta name="description" content="DAMGO — practical agri-tech for Indian farmers: live mandi rates, weather, crop screening, planning tools, store and machinery rental.">
@@ -80,9 +81,13 @@
                 <section class="rd-hero" aria-labelledby="homeHeroTitle">
                     <div class="rd-hero-inner">
                         <div class="rd-hero-copy">
-                            <span class="rd-eyebrow">Practical tools for Indian farmers</span>
-                            <h1 id="homeHeroTitle">Decide today, <em>harvest better</em> tomorrow</h1>
-                            <p>Mandi rates, weather, crop screening, planning tools, inputs and machinery — everything a farmer needs, in one simple place.</p>
+                            <span class="rd-eyebrow"><i class="fas fa-seedling" aria-hidden="true"></i> For Indian farmers · Telugu · Hindi · English</span>
+                            <h1 id="homeHeroTitle">Know today's price. <em>Sow the right crop.</em> Sell with confidence.</h1>
+                            <p>One simple place for today's mandi rates, the 5-day field weather, crop screening and planning — so every decision on your farm starts with facts, not guesswork.</p>
+                            <div class="rd-hero-actions">
+                                <button type="button" class="rd-btn rd-btn-primary" onclick="showSection('farm-desk')"><i class="fas fa-indian-rupee-sign" aria-hidden="true"></i> Check today's mandi price</button>
+                                <button type="button" class="rd-btn rd-btn-outline" onclick="showSection('crop-doctor')"><i class="fas fa-camera" aria-hidden="true"></i> Scan a crop photo</button>
+                            </div>
                             <div class="rd-hero-stats">
                                 <div><b>9</b><span>Daily tools</span></div>
                                 <div><b>10</b><span>State rental desks</span></div>
@@ -97,82 +102,55 @@
 
                 <section class="rd-tools" aria-labelledby="toolsTitle">
                     <div class="rd-section-head">
-                        <span class="rd-eyebrow">Tools</span>
-                        <h2 id="toolsTitle">Everything you need to decide today, in one place</h2>
-                        <p>Mandi rates, the five-day field outlook, what to sow this month and government schemes — updated every day for your district.</p>
+                        <span class="rd-eyebrow">Start here</span>
+                        <h2 id="toolsTitle">What do you want to do today?</h2>
+                        <p>Pick what you need. Each one takes a minute and answers a real question — at the mandi, in the field, or before you sow.</p>
                     </div>
-                    <div class="rd-tool-grid">
-                        <a class="rd-tool-card" href="#farm-desk" onclick="showSection('farm-desk'); return false;">
-                            <div class="rd-tool-media"><img src="/images/tool-farm-desk.jpg" alt="Farm Desk" width="940" height="650" loading="lazy"></div>
-                            <div class="rd-tool-body">
-                                <h3>Farm Desk</h3>
-                                <p>Today's mandi rates, the 5-day field outlook, sowing calendar and schemes — all in one place.</p>
-                                <span class="rd-tool-link">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-                            </div>
+                    <div class="rd-task-grid">
+                        <a class="rd-task" href="#farm-desk" onclick="showSection('farm-desk'); return false;">
+                            <span class="rd-task-icon"><i class="fas fa-indian-rupee-sign" aria-hidden="true"></i></span>
+                            <span class="rd-task-text"><strong>Check today's mandi price</strong><small>Live rates for your district + 5-day weather</small></span>
+                            <i class="fas fa-arrow-right rd-task-go" aria-hidden="true"></i>
                         </a>
-                        <a class="rd-tool-card" href="#crop-doctor" onclick="showSection('crop-doctor'); return false;">
-                            <div class="rd-tool-media"><img src="/images/tool-cropscan.jpg" alt="CropScan AI" width="940" height="650" loading="lazy"></div>
-                            <div class="rd-tool-body">
-                                <h3>CropScan AI</h3>
-                                <p>Upload a crop photo for an automated visual check and general treatment guidance.</p>
-                                <span class="rd-tool-link">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-                            </div>
+                        <a class="rd-task" href="#crop-doctor" onclick="showSection('crop-doctor'); return false;">
+                            <span class="rd-task-icon"><i class="fas fa-microscope" aria-hidden="true"></i></span>
+                            <span class="rd-task-text"><strong>Find out what's wrong with my crop</strong><small>Upload a photo — get a likely cause and safe next steps</small></span>
+                            <i class="fas fa-arrow-right rd-task-go" aria-hidden="true"></i>
                         </a>
-                        <a class="rd-tool-card" href="#crop-planner" onclick="showSection('crop-planner'); return false;">
-                            <div class="rd-tool-media"><img src="/images/tool-sowing.svg" alt="Ploughed field rows under the sun with a sowing calendar" width="940" height="488" loading="lazy"></div>
-                            <div class="rd-tool-body">
-                                <h3>Sowing Planner</h3>
-                                <p>Pick a month and your land size. See which crops fit, what each costs, what it can earn, and this week's weather.</p>
-                                <span class="rd-tool-link">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-                            </div>
+                        <a class="rd-task" href="#crop-planner" onclick="showSection('crop-planner'); return false;">
+                            <span class="rd-task-icon"><i class="fas fa-seedling" aria-hidden="true"></i></span>
+                            <span class="rd-task-text"><strong>Decide what to sow this month</strong><small>Best crop for your month, land and state</small></span>
+                            <i class="fas fa-arrow-right rd-task-go" aria-hidden="true"></i>
                         </a>
-                        <a class="rd-tool-card" href="#crop-advisory" onclick="showSection('crop-advisory'); return false;">
-                            <div class="rd-tool-media"><img src="/images/tool-cropwise.jpg" alt="CropWise" width="940" height="650" loading="lazy"></div>
-                            <div class="rd-tool-body">
-                                <h3>CropWise</h3>
-                                <p>Match a crop to your soil, water and budget before the season starts.</p>
-                                <span class="rd-tool-link">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-                            </div>
+                        <a class="rd-task" href="#profit-calculator" onclick="showSection('profit-calculator'); return false;">
+                            <span class="rd-task-icon"><i class="fas fa-calculator" aria-hidden="true"></i></span>
+                            <span class="rd-task-text"><strong>Work out my profit</strong><small>Estimate cost, revenue and net profit per acre</small></span>
+                            <i class="fas fa-arrow-right rd-task-go" aria-hidden="true"></i>
                         </a>
-                        <a class="rd-tool-card" href="#profit-calculator" onclick="showSection('profit-calculator'); return false;">
-                            <div class="rd-tool-media"><img src="/images/tool-profit.jpg" alt="Profit Planner" width="940" height="650" loading="lazy"></div>
-                            <div class="rd-tool-body">
-                                <h3>Profit Planner</h3>
-                                <p>Estimate revenue, costs and net profit per acre before you sow or sell.</p>
-                                <span class="rd-tool-link">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-                            </div>
+                        <a class="rd-task" href="#crop-advisory" onclick="showSection('crop-advisory'); return false;">
+                            <span class="rd-task-icon"><i class="fas fa-bowl-rice" aria-hidden="true"></i></span>
+                            <span class="rd-task-text"><strong>Match a crop to my soil &amp; water</strong><small>See what suits your field before the season</small></span>
+                            <i class="fas fa-arrow-right rd-task-go" aria-hidden="true"></i>
                         </a>
-                        <a class="rd-tool-card" href="#buy-products" onclick="showSection('buy-products'); return false;">
-                            <div class="rd-tool-media"><img src="/images/tool-store.jpg" alt="Agri Store" width="940" height="650" loading="lazy"></div>
-                            <div class="rd-tool-body">
-                                <h3>Agri Store</h3>
-                                <p>Seeds, bio-pesticides, tools and irrigation kits delivered to your district.</p>
-                                <span class="rd-tool-link">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-                            </div>
+                        <a class="rd-task" href="#buy-products" onclick="showSection('buy-products'); return false;">
+                            <span class="rd-task-icon"><i class="fas fa-basket-shopping" aria-hidden="true"></i></span>
+                            <span class="rd-task-text"><strong>Buy seeds, inputs &amp; tools</strong><small>Delivered to your district · pay on delivery</small></span>
+                            <i class="fas fa-arrow-right rd-task-go" aria-hidden="true"></i>
                         </a>
-                        <a class="rd-tool-card" href="#harvesting" onclick="showSection('harvesting'); return false;">
-                            <div class="rd-tool-media"><img src="/images/tool-machinery.jpg" alt="Machinery Rental" width="940" height="650" loading="lazy"></div>
-                            <div class="rd-tool-body">
-                                <h3>Machinery Rental</h3>
-                                <p>Harvesters, threshers and seed drills from verified owners near your field.</p>
-                                <span class="rd-tool-link">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-                            </div>
+                        <a class="rd-task" href="#harvesting" onclick="showSection('harvesting'); return false;">
+                            <span class="rd-task-icon"><i class="fas fa-tractor" aria-hidden="true"></i></span>
+                            <span class="rd-task-text"><strong>Rent a machine</strong><small>Harvesters, threshers, seed drills near you</small></span>
+                            <i class="fas fa-arrow-right rd-task-go" aria-hidden="true"></i>
                         </a>
-                        <a class="rd-tool-card" href="#supplier-request" onclick="showSection('supplier-request'); return false;">
-                            <div class="rd-tool-media"><img src="/images/tool-sourcing.jpg" alt="Sourcing Desk" width="940" height="650" loading="lazy"></div>
-                            <div class="rd-tool-body">
-                                <h3>Sourcing Desk</h3>
-                                <p>Tell us what you buy in bulk and we match you with trusted suppliers.</p>
-                                <span class="rd-tool-link">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-                            </div>
+                        <a class="rd-task" href="#supplier-request" onclick="showSection('supplier-request'); return false;">
+                            <span class="rd-task-icon"><i class="fas fa-truck-fast" aria-hidden="true"></i></span>
+                            <span class="rd-task-text"><strong>Sell or source in bulk</strong><small>Get matched with trusted buyers &amp; suppliers</small></span>
+                            <i class="fas fa-arrow-right rd-task-go" aria-hidden="true"></i>
                         </a>
-                        <a class="rd-tool-card" href="#videos" onclick="showSection('videos'); return false;">
-                            <div class="rd-tool-media"><img src="/images/tool-academy.jpg" alt="DAMGO Academy" width="940" height="650" loading="lazy"></div>
-                            <div class="rd-tool-body">
-                                <h3>DAMGO Academy</h3>
-                                <p>Short, practical videos on irrigation, soil health and post-harvest care.</p>
-                                <span class="rd-tool-link">Open <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-                            </div>
+                        <a class="rd-task" href="#videos" onclick="showSection('videos'); return false;">
+                            <span class="rd-task-icon"><i class="fas fa-graduation-cap" aria-hidden="true"></i></span>
+                            <span class="rd-task-text"><strong>Learn a farming skill</strong><small>Short videos on irrigation, soil and storage</small></span>
+                            <i class="fas fa-arrow-right rd-task-go" aria-hidden="true"></i>
                         </a>
                     </div>
                 </section>

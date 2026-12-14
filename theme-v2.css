@@ -1,0 +1,370 @@
+/* =====================================================================
+   DAMGO Theme v2 — "Farm-first clarity"
+   Fresh, trustworthy agri palette applied site-wide.
+   Loaded LAST so these overrides win over theme.css + redesign.css.
+   Change colors here to retheme the whole site.
+   ===================================================================== */
+
+:root {
+  /* Primary — fresh crop green */
+  --brand-50:  #ecfdf3;
+  --brand-100: #d1fadf;
+  --brand-200: #a6f4c5;
+  --brand-300: #6ce9a6;
+  --brand-400: #32d583;
+  --brand-500: #12b76a;   /* primary action */
+  --brand-600: #039855;   /* hover / strong */
+  --brand-700: #027a48;   /* deep */
+  --brand-800: #05603a;
+  --brand-900: #054f31;
+
+  /* Accent — harvest amber (warm, familiar to farmers) */
+  --accent-400: #fdb022;
+  --accent-500: #f79009;  /* accent */
+  --accent-600: #dc6803;
+
+  /* Earth / neutrals */
+  --earth-900: #1b1d1a;
+  --earth-700: #3f4642;
+  --earth-500: #6b746e;
+  --earth-300: #b7bdb8;
+  --line-soft: #e8ebe6;
+  --line: #e3e7e1;
+  --surface: #ffffff;
+  --surface-alt: #f6f8f5;
+  --page: #f4f7f3;
+
+  /* Radii + shadow */
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 22px;
+  --shadow-sm: 0 1px 2px rgba(16, 24, 20, 0.06), 0 4px 12px rgba(16, 24, 20, 0.05);
+  --shadow: 0 6px 18px rgba(16, 24, 20, 0.08), 0 2px 6px rgba(16, 24, 20, 0.05);
+  --shadow-lg: 0 18px 44px rgba(16, 24, 20, 0.12);
+
+  /* ---- Map old theme.css tokens onto the new palette ---- */
+  --forest-950: var(--brand-900);
+  --forest-900: var(--brand-800);
+  --forest-800: var(--brand-700);
+  --forest-700: var(--brand-600);
+  --forest-600: var(--brand-500);
+  --leaf: var(--brand-400);
+  --sage: #dcefe2;
+  --sage-soft: #eef7f1;
+  --gold: var(--accent-500);
+  --gold-soft: var(--accent-400);
+  --cream: var(--page);
+  --paper: var(--surface);
+  --theme-line: var(--line);
+  --ink: var(--earth-900);
+  --muted: var(--earth-500);
+  --theme-shadow: var(--shadow);
+
+  /* ---- Map old redesign.css (--rd-*) tokens onto the new palette ---- */
+  --rd-green-600: var(--brand-500);
+  --rd-green-700: var(--brand-600);
+  --rd-green-800: var(--brand-700);
+  --rd-green-900: var(--brand-800);
+  --rd-amber: var(--accent-500);
+  --rd-amber-soft: #ffe7c2;
+  --rd-sand-50: var(--page);
+  --rd-sand-100: var(--surface-alt);
+  --rd-ink-900: var(--earth-900);
+  --rd-ink-500: var(--earth-500);
+  --rd-line: var(--line);
+  --rd-white: #ffffff;
+  --rd-shadow: var(--shadow);
+  --rd-shadow-sm: var(--shadow-sm);
+}
+
+/* ---- Page canvas ---- */
+html { background: var(--page); }
+
+body {
+  background: var(--page) !important;
+  color: var(--earth-900);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Headings: crisp modern sans (Sora) for readability over the old serif */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Sora', 'Inter', sans-serif !important;
+  letter-spacing: -0.02em;
+  color: var(--earth-900);
+}
+
+/* ---- Header / nav ---- */
+.header {
+  background: var(--brand-800) !important;
+  background-image: linear-gradient(120deg, var(--brand-900) 0%, var(--brand-700) 100%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
+}
+
+.nav-link { color: rgba(255, 255, 255, 0.86); border-radius: 10px; }
+.nav-link:hover, .nav-link.active {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.12);
+}
+.login-btn {
+  background: var(--accent-500);
+  color: #1b1d1a;
+  border: none;
+  font-weight: 700;
+}
+.login-btn:hover { background: var(--accent-400); }
+
+/* ---- Hero ---- */
+.rd-hero {
+  background: linear-gradient(135deg, var(--brand-800) 0%, var(--brand-700) 55%, var(--brand-600) 100%) !important;
+}
+.rd-eyebrow {
+  color: var(--accent-400);
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(253, 176, 34, 0.35);
+}
+.rd-hero h1 { color: #fff; }
+.rd-hero h1 em { color: var(--accent-400); font-style: normal; }
+.rd-hero-copy > p { color: rgba(255, 255, 255, 0.85); }
+
+.rd-btn-primary {
+  background: var(--accent-500) !important;
+  color: #1b1d1a !important;
+  box-shadow: 0 8px 20px rgba(247, 144, 9, 0.35);
+}
+.rd-btn-primary:hover { background: var(--accent-400) !important; transform: translateY(-1px); }
+.rd-btn-outline {
+  border: 1.5px solid rgba(255, 255, 255, 0.6) !important;
+  color: #fff !important;
+}
+.rd-btn-outline:hover { background: rgba(255, 255, 255, 0.14) !important; }
+
+.rd-hero-stats > div {
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.rd-hero-stats b { color: #fff; }
+.rd-hero-stats span { color: rgba(255, 255, 255, 0.8); }
+
+/* ---- Section heads ---- */
+.rd-section-head .rd-eyebrow,
+.section-head .eyebrow,
+.eyebrow {
+  color: var(--brand-600);
+  background: var(--brand-50);
+  border: 1px solid var(--brand-100);
+}
+.rd-section-head h2, .section-head h2 { color: var(--earth-900); }
+.rd-section-head p, .section-head p { color: var(--earth-500); }
+
+/* ---- Tool cards ---- */
+.rd-tool-card,
+.service-card,
+.product-card, .machinery-card, .shop-product-card, .rental-card, .video-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.rd-tool-card:hover,
+.service-card:hover,
+.product-card:hover, .machinery-card:hover, .shop-product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--brand-200);
+}
+.rd-tool-body h3, .service-title { color: var(--earth-900); }
+.rd-tool-body p, .service-description { color: var(--earth-500); }
+.rd-tool-link { color: var(--brand-600); font-weight: 700; }
+.rd-tool-card:hover .rd-tool-link i { transform: translateX(3px); }
+
+/* ---- How-it-works steps ---- */
+.rd-step-num, .step-number {
+  background: var(--brand-500);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(18, 183, 106, 0.35);
+}
+.rd-steps h3, .steps-grid h3 { color: var(--earth-900); }
+.rd-steps p, .steps-grid p { color: var(--earth-500); }
+
+/* ---- Buttons (generic) ---- */
+.service-btn, .pill-btn, .hero-cta,
+.profit-calc-btn, .cart-checkout-btn, .rental-submit-btn, .rental-book-btn, .analyze-btn {
+  background: var(--brand-500) !important;
+  color: #fff !important;
+  border-radius: var(--radius-sm) !important;
+  box-shadow: 0 6px 16px rgba(18, 183, 106, 0.28) !important;
+}
+.service-btn:hover, .pill-btn:hover, .hero-cta:hover,
+.profit-calc-btn:hover, .cart-checkout-btn:hover, .rental-submit-btn:hover, .rental-book-btn:hover, .analyze-btn:hover:not(:disabled) {
+  background: var(--brand-600) !important;
+  transform: translateY(-1px);
+}
+.hero-cta-ghost, .toggle-btn {
+  border: 1.5px solid var(--line) !important;
+  color: var(--brand-700) !important;
+  background: var(--surface) !important;
+}
+.hero-cta-ghost:hover, .toggle-btn:hover { border-color: var(--brand-300) !important; background: var(--brand-50) !important; }
+
+/* ---- Page headers (interior sections) ---- */
+.page-header {
+  background: linear-gradient(135deg, var(--brand-800) 0%, var(--brand-700) 100%) !important;
+  border-radius: var(--radius-lg);
+}
+.page-title, .page-title i { color: #fff !important; }
+.page-description { color: rgba(255, 255, 255, 0.86) !important; }
+.back-btn {
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  border-radius: var(--radius-sm);
+}
+.back-btn:hover { background: rgba(255, 255, 255, 0.24) !important; }
+
+/* ---- Shared surfaces / cards inside tools ---- */
+.results-card, .profit-inputs-card, .profit-results-card, .cw-shell, .cw2-shell,
+.upload-card, .contact-item, .about-card, .stat-card, .desk-tile,
+.article-card {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+.stat-card:hover, .desk-tile:hover { border-color: var(--brand-200) !important; }
+.stat-number, .desk-tile strong { color: var(--brand-700) !important; }
+
+/* ---- Inputs ---- */
+input, select, textarea,
+.checkout-field input, .checkout-field select, .checkout-field textarea {
+  border: 1.5px solid var(--line) !important;
+  border-radius: var(--radius-sm) !important;
+  background: var(--surface) !important;
+  color: var(--earth-900) !important;
+}
+input:focus, select:focus, textarea:focus,
+.checkout-field input:focus, .checkout-field select:focus, .checkout-field textarea:focus {
+  outline: none !important;
+  border-color: var(--brand-400) !important;
+  box-shadow: 0 0 0 3px rgba(50, 213, 131, 0.22) !important;
+}
+
+/* ---- Live farm desk cards ---- */
+.live-card {
+  background: var(--surface) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow-sm) !important;
+}
+.live-card-kicker, .live-desk-kicker { color: var(--brand-600) !important; }
+.live-badge { background: var(--brand-50) !important; color: var(--brand-700) !important; border: 1px solid var(--brand-100) !important; }
+.live-desk-pulse { background: var(--brand-500) !important; }
+
+/* ---- Footer ---- */
+.rd-footer {
+  background: var(--brand-900) !important;
+  background-image: none !important;
+}
+.rd-footer .brand-name, .rd-footer h3 { color: #fff; }
+.rd-footer-list a, .rd-footer-brand p, .rd-footer-hours { color: rgba(255, 255, 255, 0.72); }
+.rd-footer-list a:hover { color: var(--accent-400); }
+.rd-footer-contact i { color: var(--accent-400) !important; }
+
+/* ---- Selection + focus ring ---- */
+::selection { background: var(--brand-200); color: var(--brand-900); }
+a:focus-visible, button:focus-visible {
+  outline: 3px solid rgba(50, 213, 131, 0.5);
+  outline-offset: 2px;
+}
+
+/* ---- Small elevation polish ---- */
+.container { max-width: 1180px; }
+.rd-tool-card, .service-card, .product-card, .machinery-card { overflow: hidden; }
+img { max-width: 100%; }
+
+/* ============================================================
+   Homepage task grid ("What do you want to do today?")
+   ============================================================ */
+.rd-task-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-top: 1.75rem;
+}
+.rd-task {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.05rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  text-decoration: none;
+  color: inherit;
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+}
+.rd-task:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--brand-200);
+}
+.rd-task:focus-visible {
+  outline: 3px solid rgba(50, 213, 131, 0.5);
+  outline-offset: 2px;
+}
+.rd-task-icon {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--brand-50);
+  color: var(--brand-600);
+  font-size: 1.15rem;
+  transition: background .16s ease, color .16s ease;
+}
+.rd-task:hover .rd-task-icon {
+  background: var(--brand-500);
+  color: #fff;
+}
+.rd-task-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.rd-task-text strong {
+  font-family: 'Sora', 'Inter', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--earth-900);
+  line-height: 1.25;
+}
+.rd-task-text small {
+  font-size: 0.82rem;
+  color: var(--earth-500);
+  line-height: 1.3;
+}
+.rd-task-go {
+  margin-left: auto;
+  color: var(--brand-300);
+  font-size: 0.85rem;
+  transition: transform .16s ease, color .16s ease;
+}
+.rd-task:hover .rd-task-go {
+  transform: translateX(3px);
+  color: var(--brand-600);
+}
+
+@media (max-width: 900px) {
+  .rd-task-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 560px) {
+  .rd-task-grid { grid-template-columns: 1fr; }
+  .rd-task { padding: 0.95rem 1rem; }
+  .rd-task-icon { width: 42px; height: 42px; }
+}

@@ -141,3 +141,12 @@ a { color: inherit; }
   .article-brand-mark { width: 42px; height: 42px; }
   .article-back-link { font-size: 0.78rem; padding: 0.45rem 0.7rem; }
 }
+
+/* ---- DAMGO theme v2 alignment for legal/article pages ---- */
+body { background: #f4f7f3 !important; color: #1b1d1a !important; }
+.article-page-header {
+  background: linear-gradient(120deg, #054f31 0%, #027a48 60%, #039855 100%) !important;
+  border-bottom: 1px solid rgba(255,255,255,0.10) !important;
+}
+.article-page-header, .article-brand, .article-back-link { color: #fff !important; }
+a { color: #027a48; }
