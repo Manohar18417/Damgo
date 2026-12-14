@@ -575,7 +575,6 @@ function showSection(sectionName, options) {
     // Initialize section-specific functionality
     if (sectionName === 'crop-doctor') {
         initializeCropDoctor();
-        loadCropImageModel().catch(function () {});
     } else if (sectionName === 'crop-advisory') {
         initializeCropAdvisory();
     }
@@ -1553,18 +1552,8 @@ function initializeCropDoctor() {
         });
     }
 
-    // Start loading the on-device image model as soon as the section is opened,
-    // so the first analysis does not sit waiting for the download.
-    const doctorSection = document.getElementById('crop-doctor-section');
-    if (doctorSection && 'IntersectionObserver' in window) {
-        const observer = new IntersectionObserver(function (entries) {
-            if (entries.some(function (entry) { return entry.isIntersecting; })) {
-                observer.disconnect();
-                loadCropImageModel().catch(function () {});
-            }
-        }, { threshold: 0.2 });
-        observer.observe(doctorSection);
-    }
+    // CropScan AI now analyzes the uploaded photo on our server (Gemini via a
+    // Netlify Function), so no on-device model needs preloading here.
 }
 
 // Load a script only once; resolves immediately when it is already present.
@@ -1907,7 +1896,8 @@ function screenCropHealth(features) {
     return { info: healthyCropInfo, confidence: Math.round(clamp(70 + features.green * 18, 70, 86)) };
 }
 
-// Analyze crop image
+// Analyze crop image via the server-side Gemini function (netlify/functions/analyze-crop.js).
+// The image leaves the browser only to our own function; the API key never does.
 async function analyzeCropImage() {
     if (!uploadedImage) {
         showNotification('Please upload an image first.', 'error');
@@ -1923,83 +1913,145 @@ async function analyzeCropImage() {
 
     const token = ++cropAnalysisToken;
     hideCropResults();
-    setUploadStatus('info', 'Checking whether the photo shows a crop or plant...');
+    setUploadStatus('info', 'Reading the photo and checking the crop...');
     setCropAnalyzeButton(analyzeBtn, 'Analyzing...', true);
 
-    let features;
+    // Shrink large photos before upload so the request stays small and fast.
+    let dataUrl;
     try {
-        features = getCropImageFeatures(previewImg);
+        dataUrl = await prepareCropImageForUpload(previewImg);
     } catch (error) {
         setCropAnalyzeButton(analyzeBtn, null, false);
         setUploadStatus('error', 'That image could not be read. Please upload a JPG or PNG photo.');
         return;
     }
 
-    let model = null;
+    if (token !== cropAnalysisToken) return;
+
+    let response;
     try {
-        model = await Promise.race([
-            loadCropImageModel(),
-            new Promise(function (resolve, reject) {
-                setTimeout(function () {
-                    reject(new Error('Image model timed out'));
-                }, 60000);
-            })
-        ]);
+        response = await fetch('/.netlify/functions/analyze-crop', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: dataUrl })
+        });
     } catch (error) {
-        model = null;
-    }
-
-    if (token !== cropAnalysisToken) return;
-
-    let plantScore = 0;
-    if (model) {
-        setCropAnalyzeButton(analyzeBtn, 'Checking image...', true);
-        try {
-            const predictions = await model.classify(previewImg, 8);
-            plantScore = scorePlantPredictions(predictions);
-        } catch (error) {
-            model = null;
-            plantScore = 0;
-        }
-    }
-
-    if (token !== cropAnalysisToken) return;
-
-    const vegetation = features.green + features.yellow;
-    const hasPhotoDetail = features.detail >= 0.015 && features.texture >= 0.02;
-    const looksLikeCrop = hasPhotoDetail && (plantScore >= 0.02 || vegetation >= 0.25);
-
-    if (!hasPhotoDetail) {
+        if (token !== cropAnalysisToken) return;
         setCropAnalyzeButton(analyzeBtn, null, false);
-        setUploadStatus('error', 'This looks like a plain colour, graphic or very blurry image, not a real crop photo. Please upload a clear close-up of a crop leaf or plant.');
-        showNotification('No crop detail found in this image.', 'error');
+        setUploadStatus('error', 'Could not reach the crop analysis service. Check your connection and try again.');
+        showNotification('Crop analysis service unreachable.', 'error');
         return;
     }
 
-    if (!looksLikeCrop) {
+    if (token !== cropAnalysisToken) return;
+
+    let payload = null;
+    try {
+        payload = await response.json();
+    } catch (error) {
+        payload = null;
+    }
+
+    if (!response.ok) {
         setCropAnalyzeButton(analyzeBtn, null, false);
-        setUploadStatus('error', 'This does not look like a crop or plant photo. Please upload a clear close-up of a crop leaf or plant.');
-        showNotification('No crop or plant detected in this image.', 'error');
+        const message = payload && payload.error
+            ? payload.error
+            : 'The crop analysis service is unavailable right now. Please try again shortly.';
+        setUploadStatus('error', message);
+        showNotification(message, 'error');
         return;
     }
 
-    setCropAnalyzeButton(analyzeBtn, 'Screening...', true);
-    await new Promise(function (resolve) {
-        setTimeout(resolve, 600);
-    });
+    const result = payload && payload.result;
+    if (!result) {
+        setCropAnalyzeButton(analyzeBtn, null, false);
+        setUploadStatus('error', 'The analysis did not return a usable result. Please try again.');
+        showNotification('No result returned.', 'error');
+        return;
+    }
 
-    if (token !== cropAnalysisToken) return;
-
-    const screening = screenCropHealth(features);
-    displayResults(screening.info, 'Visual screening only — confirm with an agronomist', describeCropSignals(features, screening.info));
+    renderCropResult(result);
     setCropAnalyzeButton(analyzeBtn, null, false);
 
-    if (model) {
-        setUploadStatus('success', 'Crop detected. Review the visual screening below.');
+    if (result.confident && !result.healthy) {
+        setUploadStatus('success', 'Screening complete. Confirm the diagnosis with a local agronomist before treating.');
+        showNotification('Possible issue found — review below.', 'success');
+    } else if (result.confident && result.healthy) {
+        setUploadStatus('success', 'No obvious disease seen. Keep scouting the field.');
+        showNotification('Plant looks healthy in this photo.', 'success');
     } else {
-        setUploadStatus('info', 'Basic crop check used. Review the visual screening below.');
+        setUploadStatus('info', 'The photo was not clear enough to name an issue. See the note below.');
+        showNotification('Not enough detail to diagnose. Try a clearer photo.', 'info');
     }
-    showNotification('Crop screening complete.', 'success');
+}
+
+// Downscale the preview to a sane size for upload and return a JPEG data URL.
+function prepareCropImageForUpload(image) {
+    return new Promise(function (resolve, reject) {
+        try {
+            const MAX_EDGE = 1280;
+            const naturalWidth = image.naturalWidth || image.width;
+            const naturalHeight = image.naturalHeight || image.height;
+            const scale = Math.min(1, MAX_EDGE / Math.max(naturalWidth, naturalHeight));
+            const width = Math.max(1, Math.round(naturalWidth * scale));
+            const height = Math.max(1, Math.round(naturalHeight * scale));
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) throw new Error('Canvas not supported');
+            ctx.drawImage(image, 0, 0, width, height);
+
+            // Start at high quality, then step down if the result is still large.
+            let quality = 0.85;
+            let dataUrl = canvas.toDataURL('image/jpeg', quality);
+            while (dataUrl.length > 2.6 * 1024 * 1024 && quality > 0.45) {
+                quality -= 0.15;
+                dataUrl = canvas.toDataURL('image/jpeg', quality);
+            }
+            resolve(dataUrl);
+        } catch (error) {
+            reject(error);
+        }
+    });
+}
+
+// Render the structured result returned by the Gemini function into the results card.
+function renderCropResult(result) {
+    const healthy = Boolean(result.healthy) && Boolean(result.confident);
+    const confident = Boolean(result.confident);
+
+    let name;
+    if (healthy) {
+        name = 'Looks healthy';
+    } else if (confident) {
+        name = (result.crop ? result.crop + ' · ' : '') + (result.issue || 'Possible issue');
+    } else {
+        name = 'Unable to determine';
+    }
+
+    const confidenceLabel = confident
+        ? 'Confidence about ' + Math.round(result.confidence) + '% — visual check only, confirm with an agronomist'
+        : 'Not enough detail for a reliable diagnosis';
+
+    const info = {
+        name: name,
+        icon: healthy ? 'fas fa-check-circle' : (confident ? 'fas fa-bug' : 'fas fa-circle-question'),
+        description: result.description || result.notes || 'No description available.',
+        treatments: confident && !healthy && result.treatments.length
+            ? result.treatments
+            : (confident ? ['No treatment needed if the plant looks healthy. Keep monitoring.'] : ['Consult your local agriculture officer or agronomist for a field diagnosis.']),
+        prevention: result.prevention.length
+            ? result.prevention
+            : ['Keep scouting regularly and use clear, close-up photos for future checks.']
+    };
+
+    const signals = !confident && result.notes
+        ? result.notes
+        : (result.notes || '');
+
+    displayResults(info, confidenceLabel, signals);
 }
 
 // Display analysis results
